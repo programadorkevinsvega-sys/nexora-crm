@@ -31,7 +31,7 @@ export const ApiIntegrationsRepository = {
     testMessage?: string,
   ): Promise<{ success: boolean; message: string; details?: unknown }> {
     const payload: TestIntegrationInput = { provider, recipient, testMessage }
-    return api.post<{ success: boolean; message: string; details?: any }>(
+    return api.post<{ success: boolean; message: string; details?: unknown }>(
       `/api/integrations/${provider}/test`,
       payload,
     )
