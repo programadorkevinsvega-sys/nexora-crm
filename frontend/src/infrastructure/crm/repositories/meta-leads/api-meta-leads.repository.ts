@@ -1,6 +1,13 @@
 import { api } from "../../api/api-client"
 import type { MetaIntegration, MetaConfigUpdate, MetaLeadAdLog, MetaLeadForm, SimulateMetaLead } from "@crm/contracts"
 
+interface SimulateMetaLeadResult {
+  success: boolean
+  contactId: string
+  dealId: string | null
+  log: MetaLeadAdLog
+}
+
 export const ApiMetaLeadsRepository = {
   async getStatus(): Promise<MetaIntegration> {
     return api.get<MetaIntegration>("/api/integrations/facebook/status")
@@ -41,7 +48,6 @@ export const ApiMetaLeadsRepository = {
     return api.post<MetaIntegration>("/api/integrations/facebook/config", dto)
   },
 
-
   async syncForms(): Promise<MetaLeadForm[]> {
     return api.post<MetaLeadForm[]>("/api/integrations/facebook/sync-forms", {})
   },
@@ -54,7 +60,7 @@ export const ApiMetaLeadsRepository = {
     return api.get<MetaLeadAdLog[]>("/api/integrations/facebook/logs")
   },
 
-  async simulateLead(dto: SimulateMetaLead): Promise<{ success: boolean; contactId: string; dealId: string | null; log: MetaLeadAdLog }> {
-    return api.post<any>("/api/integrations/facebook/simulate", dto)
+  async simulateLead(dto: SimulateMetaLead): Promise<SimulateMetaLeadResult> {
+    return api.post<SimulateMetaLeadResult>("/api/integrations/facebook/simulate", dto)
   },
 }
