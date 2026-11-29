@@ -6,7 +6,7 @@ export interface WebFormSubmission {
   tenantId: string
   formId: string
   contactId: string | null
-  payloadJson: Record<string, any>
+  payloadJson: Record<string, unknown>
   ipAddress: string | null
   userAgent: string | null
   submittedAt: string
@@ -34,8 +34,13 @@ export const ApiWebFormsRepository = {
   async getPublicForm(idOrSlug: string): Promise<WebForm> {
     return api.get<WebForm>(`/api/public/forms/${idOrSlug}`)
   },
-  async submitPublic(idOrSlug: string, formData: Record<string, any>) {
-    return api.post<{ success: boolean; message: string; redirectUrl: string | null; contactId?: string }>(
+  async submitPublic(idOrSlug: string, formData: Record<string, unknown>): Promise<{
+    success: boolean
+    message: string
+    redirectUrl: string | null
+    contactId?: string
+  }> {
+    return api.post(
       `/api/public/forms/${idOrSlug}/submit`,
       { formData },
     )
