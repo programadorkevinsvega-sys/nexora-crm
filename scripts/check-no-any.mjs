@@ -55,18 +55,18 @@ function inspectFile(filePath) {
   function visit(node) {
     if (node.kind === ts.SyntaxKind.AnyKeyword) {
       const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile))
-      violations.push(`${relativePath}:${line + 1}: explicit any type`)
+      violations.push(relativePath + ':' + (line + 1) + ': explicit any type')
     }
     ts.forEachChild(node, visit)
   }
 
   visit(sourceFile)
 
-  const lines = sourceText.split(/\\r?\\n/)
+  const lines = sourceText.split(/\r?\n/)
   lines.forEach((line, index) => {
-    if (/eslint-disable(?:-next-line|-line)?\\b.*\\bno-explicit-any\\b/.test(line)) {
+    if (/eslint-disable(?:-next-line|-line)?\b.*\bno-explicit-any\b/.test(line)) {
       violations.push(
-        `${relativePath}:${index + 1}: ESLint suppression for any-type rule`,
+        relativePath + ':' + (index + 1) + ': ESLint suppression for any-type rule',
       )
     }
   })
@@ -78,14 +78,14 @@ for (const filePath of collectTypeScriptFiles(repositoryRoot)) {
 
 if (violations.length > 0) {
   process.stderr.write(
-    `Type policy failed: found ${violations.length} forbidden any usage(s).\\n`,
+    'Type policy failed: found ' + violations.length + ' forbidden any usage(s).\n',
   )
   for (const violation of violations) {
-    process.stderr.write(` - ${violation}\\n`)
+    process.stderr.write(' - ' + violation + '\n')
   }
   process.exitCode = 1
 } else {
   process.stdout.write(
-    'Type policy passed: no explicit any types or any-rule suppressions found.\\n',
+    'Type policy passed: no explicit any types or any-rule suppressions found.\n',
   )
 }
