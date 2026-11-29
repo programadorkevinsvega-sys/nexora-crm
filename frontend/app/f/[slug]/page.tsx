@@ -7,12 +7,21 @@ import { usePublicWebForm } from "@/src/application/crm/di/hooks"
 import { ApiWebFormsRepository } from "@/src/infrastructure/crm/repositories/web-forms/api-web-forms.repository"
 import type { FormField } from "@crm/contracts"
 
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message
+  if (typeof error === "object" && error !== null && "message" in error) {
+    const message = error.message
+    if (typeof message === "string") return message
+  }
+  return "Ocurrió un error al enviar el formulario. Intenta nuevamente."
+}
+
 export default function PublicFormPage() {
-  const params = useParams()
-  const slug = params?.slug as string
+  const params = useParams<{ slug: string }>()
+  const slug = params.slug
   const { data: form, isLoading, isError } = usePublicWebForm(slug)
 
-  const [formData, setFormData] = useState<Record<string, any>>({})
+  const [formData, setFormData] = useState<Record<string, unknown>>({})
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -52,13 +61,13 @@ export default function PublicFormPage() {
       if (res.success) {
         setSubmitted(true)
         if (res.redirectUrl) {
-          setTimeout(() => {
-            window.location.href = res.redirectUrl!
+          window.setTimeout(() => {
+            window.location.href = res.redirectUrl
           }, 1500)
         }
       }
-    } catch (err: any) {
-      setErrorMessage(err?.message || "Ocurrió un error al enviar el formulario. Intenta nuevamente.")
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error))
     } finally {
       setSubmitting(false)
     }
@@ -95,7 +104,6 @@ export default function PublicFormPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Title & Description */}
             <div className="text-center space-y-1.5 mb-6">
               <h1 className="text-2xl font-bold tracking-tight" style={{ color: form.textColor }}>
                 {form.title || "Contáctanos"}
@@ -114,7 +122,6 @@ export default function PublicFormPage() {
               </div>
             )}
 
-            {/* Dynamic Fields */}
             <div className="space-y-4">
               {fields.map((field) => (
                 <div key={field.id} className="space-y-1.5 text-left">
@@ -127,7 +134,7 @@ export default function PublicFormPage() {
                       required={field.required}
                       rows={4}
                       placeholder={field.placeholder || ""}
-                      value={formData[field.id] || ""}
+                      value={typeof formData[field.id] === "string" ? formData[field.id] : ""}
                       onChange={(e) => setFormData({ ...formData, [field.id]: e.target.value })}
                       style={{
                         borderRadius: form.borderRadius || "12px",
@@ -138,7 +145,7 @@ export default function PublicFormPage() {
                   ) : field.type === "select" ? (
                     <select
                       required={field.required}
-                      value={formData[field.id] || ""}
+                      value={typeof formData[field.id] === "string" ? formData[field.id] : ""}
                       onChange={(e) => setFormData({ ...formData, [field.id]: e.target.value })}
                       style={{
                         borderRadius: form.borderRadius || "12px",
@@ -156,7 +163,7 @@ export default function PublicFormPage() {
                       type={field.type === "number" ? "number" : field.type === "email" ? "email" : field.type === "phone" ? "tel" : "text"}
                       required={field.required}
                       placeholder={field.placeholder || ""}
-                      value={formData[field.id] || ""}
+                      value={typeof formData[field.id] === "string" ? formData[field.id] : ""}
                       onChange={(e) => setFormData({ ...formData, [field.id]: e.target.value })}
                       style={{
                         borderRadius: form.borderRadius || "12px",
@@ -166,11 +173,9 @@ export default function PublicFormPage() {
                     />
                   )}
                 </div>
-
               ))}
             </div>
 
-            {/* Submit Button */}
             <div className="pt-2">
               <button
                 type="submit"
