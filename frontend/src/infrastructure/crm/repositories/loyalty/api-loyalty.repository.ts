@@ -1,6 +1,6 @@
 import { api } from "../../api/api-client"
 import type { CustomerSegmentRepository } from "@/src/domain/crm/loyalty/customer-segment.repository"
-import type { CustomerSegment, SegmentCreateInput } from "@/src/domain/crm/loyalty/customer-segment.entity"
+import { CustomerSegment, type SegmentCreateInput } from "@/src/domain/crm/loyalty/customer-segment.entity"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
 
 export interface CustomerMetrics {
