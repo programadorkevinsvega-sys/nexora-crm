@@ -17,6 +17,7 @@ export interface LoyaltyProfile {
   contactId: string
   createdAt: string
   updatedAt: string
+  lastPurchaseDate?: string | null
   balance?: number
   points?: number
   tier?: string
@@ -142,6 +143,7 @@ export class ApiLoyaltyRepository implements CustomerSegmentRepository {
       contactId,
       createdAt,
       updatedAt,
+      lastPurchaseDate: stringOrNull(response.lastPurchaseDate),
       loyaltyPointsBalance: balance ?? 0,
       ...(balance !== null ? { balance, points: balance } : {}),
       ...(tier ? { tier, tierLevel: tier } : {}),
@@ -157,12 +159,13 @@ export class ApiLoyaltyRepository implements CustomerSegmentRepository {
   }
 
   static async getMetrics(contactId: string): Promise<CustomerMetrics> {
-    const profile = await this.getProfile(contactId)
+    const response: unknown = await api.get<unknown>(`/api/loyalty/metrics/${contactId}`)
+    if (!isRecord(response)) throw new TypeError("Loyalty metrics response must be an object")
     return {
-      churnRiskScore: profile?.churnRiskScore ?? null,
-      rfmScore: profile?.rfmScore ?? null,
-      npsScore: profile?.npsScore ?? null,
-      customerSatisfactionScore: profile?.customerSatisfactionScore ?? null,
+      churnRiskScore: numberOrNull(response.churnRiskScore),
+      rfmScore: numberOrNull(response.rfmScore) ?? stringOrNull(response.rfmScore),
+      npsScore: numberOrNull(response.npsScore),
+      customerSatisfactionScore: numberOrNull(response.customerSatisfactionScore),
     }
   }
 
