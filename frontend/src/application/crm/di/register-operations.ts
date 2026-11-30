@@ -124,7 +124,7 @@ export function registerOperationsDependencies() {
   container.register(DI_TOKENS.PayoutRepository, ApiPayoutRepository)
   container.register(DI_TOKENS.PersonalCRMRepository, ApiPersonalCrmRepository)
   container.register(DI_TOKENS.LoyaltyProfileRepository, ApiLoyaltyRepository)
-  container.register(DI_TOKENS.CustomerSegmentRepository, ApiLoyaltyRepository)
+  container.register(DI_TOKENS.CustomerSegmentRepository, new ApiLoyaltyRepository())
   container.register(DI_TOKENS.TagRepository, ApiTagRepository)
   container.register(DI_TOKENS.AutomationRepository, ApiAutomationRepository)
   container.register(DI_TOKENS.ScoringRepository, ApiScoringRepository)
@@ -148,7 +148,8 @@ export function registerOperationsDependencies() {
   const debtRepo = ApiDebtRepository
   const reminderRepo = ApiReminderRepository
   const petRepo = ApiPetRepository
-  const loyaltyRepo = ApiLoyaltyRepository
+  const loyaltyProfileRepo = ApiLoyaltyRepository
+  const segmentRepo = new ApiLoyaltyRepository()
   const tagRepo = ApiTagRepository
 
   container.register(DI_TOKENS.ListTickets, new ListTicketsUseCase(ticketRepo))
@@ -232,12 +233,12 @@ export function registerOperationsDependencies() {
   container.register(DI_TOKENS.ListPets, new ListPetsUseCase(petRepo))
   container.register(DI_TOKENS.CreatePet, new CreatePetUseCase(petRepo))
 
-  container.register(DI_TOKENS.GetLoyaltyProfile, new GetProfileUseCase(loyaltyRepo))
-  container.register(DI_TOKENS.EarnPoints, new EarnPointsUseCase(loyaltyRepo))
-  container.register(DI_TOKENS.RedeemPoints, new RedeemPointsUseCase(loyaltyRepo))
-  container.register(DI_TOKENS.ListSegments, new ListSegmentsUseCase(loyaltyRepo))
-  container.register(DI_TOKENS.CreateSegment, new CreateSegmentUseCase(loyaltyRepo))
-  container.register(DI_TOKENS.AssignToSegment, new AssignToSegmentUseCase(loyaltyRepo))
+  container.register(DI_TOKENS.GetLoyaltyProfile, new GetProfileUseCase(loyaltyProfileRepo))
+  container.register(DI_TOKENS.EarnPoints, new EarnPointsUseCase(loyaltyProfileRepo))
+  container.register(DI_TOKENS.RedeemPoints, new RedeemPointsUseCase(loyaltyProfileRepo))
+  container.register(DI_TOKENS.ListSegments, new ListSegmentsUseCase(segmentRepo))
+  container.register(DI_TOKENS.CreateSegment, new CreateSegmentUseCase(segmentRepo))
+  container.register(DI_TOKENS.AssignToSegment, new AssignToSegmentUseCase(segmentRepo))
 
   container.register(DI_TOKENS.ListTags, new ListTagsUseCase(tagRepo))
   container.register(DI_TOKENS.GetTag, new GetTagUseCase(tagRepo))
