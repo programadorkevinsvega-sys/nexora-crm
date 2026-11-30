@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import type { DiscountApprovalRule, QuoteApprovalRequest } from '@crm/contracts'
 import { ApiQuotesApprovalRepository } from '@src/infrastructure/crm/repositories/quotes-approval/api-quotes-approval.repository'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 import { CheckCircle, XCircle, Clock, Percent, Shield, ArrowRight, ExternalLink } from 'lucide-react'
 import { Skeleton } from '@/src/presentation/crm/components/ui/Skeleton'
 
@@ -35,8 +36,8 @@ export function QuotesApprovalDashboardPage() {
     try {
       await ApiQuotesApprovalRepository.reviewApproval(id, status, `Evaluado por Gerencia Comercial`)
       fetchData()
-    } catch (err: any) {
-      alert(err.message || 'Error al procesar solicitud')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al procesar solicitud'))
     }
   }
 
