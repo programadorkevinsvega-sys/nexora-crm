@@ -12,6 +12,16 @@ import { ErrorState } from "@/src/presentation/components/error-state"
 import { useCampaign, useUpdateCampaign } from "@src/application/crm/di/hooks"
 import type { CampaignUpdateInput } from "@/src/domain/crm/campaigns/campaign.entity"
 
+function parseCampaignStatus(value: string): CampaignUpdateInput["status"] {
+  switch (value) {
+    case "PLANNED": return "PLANNED"
+    case "ACTIVE": return "ACTIVE"
+    case "COMPLETED": return "COMPLETED"
+    case "CANCELLED": return "CANCELLED"
+    default: return "PLANNED"
+  }
+}
+
 export function EditCampaignPage() {
   const params = useParams()
   const router = useRouter()
@@ -69,7 +79,7 @@ export function EditCampaignPage() {
           </div>
           <div className="space-y-2">
             <label className="text-caption text-ash font-medium">Status</label>
-            <Select value={status} onChange={(e) => setStatus(e.target.value as any)}>
+            <Select value={status} onChange={(e) => setStatus(parseCampaignStatus(e.target.value))>
               <option value="PLANNED">Planned</option>
               <option value="ACTIVE">Active</option>
               <option value="COMPLETED">Completed</option>
