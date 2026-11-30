@@ -1,10 +1,11 @@
 import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import type { Pagination } from "@/src/domain/crm/common/value-objects/Pagination"
 import type { TaskFilters } from "@/src/domain/crm/tasks/task.repository"
 import type { Task, TaskCreateInput, TaskUpdateInput } from "@/src/domain/crm/tasks/task.entity"
 
 export const ApiTaskRepository = {
-  async list(filters: TaskFilters = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Task>> {
+  async list(filters: TaskFilters = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Task>> {
     const params = { ...filters, cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
     return api.get<PaginatedResult<Task>>(`/api/tasks${qs(params)}`)
   },
