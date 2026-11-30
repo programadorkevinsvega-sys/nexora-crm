@@ -44,7 +44,7 @@ export function AccountingConfigModal({ isOpen, onClose, onSuccess }: Accounting
     setSaving(true)
     try {
       await ApiIntegrationsRepository.saveConfig({
-        provider: "ACCOUNTING" as any,
+        provider: "ACCOUNTING",
         isEnabled: true,
         credentials: {
           provider,
