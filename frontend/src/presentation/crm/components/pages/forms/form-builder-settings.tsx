@@ -3,6 +3,8 @@
 import React, { useState } from "react"
 import { Settings, Palette, Target, CheckCircle2 } from "lucide-react"
 
+type FormSettingKey = "leadSource" | "defaultLeadStatus" | "successMessage" | "redirectUrl" | "primaryColor" | "backgroundColor" | "textColor" | "borderRadius"
+
 interface FormBuilderSettingsProps {
   leadSource: string
   defaultLeadStatus: string
@@ -12,7 +14,7 @@ interface FormBuilderSettingsProps {
   backgroundColor: string
   textColor: string
   borderRadius: string
-  onUpdate: (key: string, value: any) => void
+  onUpdate: (key: FormSettingKey, value: string) => void
 }
 
 export function FormBuilderSettings({
