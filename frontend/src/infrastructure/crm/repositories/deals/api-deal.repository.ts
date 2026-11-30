@@ -1,5 +1,6 @@
 import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import type { Pagination } from "@/src/domain/crm/common/value-objects/Pagination"
 
 export interface Deal {
   id: string
@@ -57,7 +58,7 @@ export interface DealFilters {
 }
 
 export const ApiDealRepository = {
-  async list(filters: DealFilters = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Deal>> {
+  async list(filters: DealFilters = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Deal>> {
     const params = { ...filters, cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
     return api.get<PaginatedResult<Deal>>(`/api/pipelines/deals${qs(params)}`)
   },
