@@ -73,6 +73,7 @@ export class NoteMapper {
   static toResponse(note: Note) {
     return {
       id: note.id,
+      tenantId: note.tenantId,
       contactId: note.contactId,
       companyId: note.companyId,
       dealId: note.dealId,
@@ -169,6 +170,7 @@ export class CallMapper {
   static toResponse(call: Call) {
     return {
       id: call.id,
+      tenantId: call.tenantId,
       contactId: call.contactId,
       callType: call.callType,
       durationSeconds: call.durationSeconds,
