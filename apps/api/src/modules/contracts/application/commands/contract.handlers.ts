@@ -79,7 +79,7 @@ export class UpdateContractStatusHandler {
     if (!contract) throw new NotFoundError('Contract', command.id)
 
     const oldStatus = contract.status
-    const newStatus = command.status as ContractStatus
+    const newStatus = command.status
     const updated = contract.updateStatus(newStatus)
     await this.repo.save(updated)
     await this.outbox.publish(new ContractStatusChangedEvent(updated.id, oldStatus, newStatus))
