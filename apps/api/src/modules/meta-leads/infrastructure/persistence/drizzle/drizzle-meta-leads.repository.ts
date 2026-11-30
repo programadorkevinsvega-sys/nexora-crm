@@ -140,7 +140,7 @@ export class DrizzleMetaLeadsRepository implements MetaLeadsRepository {
       row.campaignName,
       row.contactId,
       row.dealId,
-      (row.leadData as Record<string, any>) || {},
+      row.leadData !== null && typeof row.leadData === 'object' && !Array.isArray(row.leadData) ? Object.fromEntries(Object.entries(row.leadData)) : {},
       row.status,
       row.errorMessage,
       row.receivedAt,
