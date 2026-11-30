@@ -8,11 +8,11 @@ import { ApiWebFormsRepository } from "@/src/infrastructure/crm/repositories/web
 import type { FormField } from "@crm/contracts"
 
 export default function EmbedFormPage() {
-  const params = useParams()
-  const id = params?.id as string
+  const params = useParams<{ id: string }>()
+  const id = params.id
   const { data: form, isLoading, isError } = usePublicWebForm(id)
 
-  const [formData, setFormData] = useState<Record<string, any>>({})
+  const [formData, setFormData] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -33,7 +33,7 @@ export default function EmbedFormPage() {
     )
   }
 
-  const fields = (form.fields as FormField[]) || []
+  const fields: FormField[] = form.fields ?? []
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -44,14 +44,16 @@ export default function EmbedFormPage() {
       const res = await ApiWebFormsRepository.submitPublic(form.id, formData)
       if (res.success) {
         setSubmitted(true)
-        if (res.redirectUrl) {
+        const redirectUrl = res.redirectUrl
+        if (redirectUrl) {
           setTimeout(() => {
-            window.top ? (window.top.location.href = res.redirectUrl!) : (window.location.href = res.redirectUrl!)
+            if (window.top) window.top.location.href = redirectUrl
+            else window.location.href = redirectUrl
           }, 1200)
         }
       }
-    } catch (err: any) {
-      setErrorMessage(err?.message || "Error al enviar")
+    } catch (err: unknown) {
+      setErrorMessage(err instanceof Error ? err.message : "Error al enviar")
     } finally {
       setSubmitting(false)
     }
@@ -97,7 +99,7 @@ export default function EmbedFormPage() {
                     required={field.required}
                     rows={3}
                     placeholder={field.placeholder || ""}
-                    value={formData[field.id] || ""}
+                    value={formData[field.id] ?? ""}
                     onChange={(e) => setFormData({ ...formData, [field.id]: e.target.value })}
                     className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none resize-none"
                   />
