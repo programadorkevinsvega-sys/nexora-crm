@@ -1,10 +1,11 @@
 import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import type { Pagination } from "@/src/domain/crm/common/value-objects/Pagination"
 import type { NoteFilters } from "@/src/domain/crm/notes/note.repository"
 import type { Note, NoteCreateInput, NoteUpdateInput } from "@/src/domain/crm/notes/note.entity"
 
 export const ApiNoteRepository = {
-  async list(filters: NoteFilters = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Note>> {
+  async list(filters: NoteFilters = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Note>> {
     const params = { ...filters, cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
     return api.get<PaginatedResult<Note>>(`/api/notes${qs(params)}`)
   },
