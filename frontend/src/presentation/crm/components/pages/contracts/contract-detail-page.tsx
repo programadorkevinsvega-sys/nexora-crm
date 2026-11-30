@@ -20,7 +20,6 @@ import { PaymentLinkModal } from "@src/presentation/crm/components/pages/payment
 export function ContractDetailPage() {
   const params = useParams()
   const router = useRouter()
-  const { tenantId } = useAuth()
   const [showDelete, setShowDelete] = useState(false)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [activeTab, setActiveTab] = useState("details")
@@ -122,7 +121,7 @@ export function ContractDetailPage() {
         <PaymentLinkModal
           resourceType="CONTRACT"
           resourceId={contract.id}
-          amount={Number(contract.value) || 100}
+          amount={contract.mrrValue ?? 0}
           description={`Cobro de Contrato: ${contract.name}`}
           onClose={() => setShowPaymentModal(false)}
         />
