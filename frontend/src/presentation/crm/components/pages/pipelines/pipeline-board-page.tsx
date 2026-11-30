@@ -11,6 +11,7 @@ import { usePipelineBoard, useMoveDeal } from "@src/application/crm/di/hooks"
 import { useState } from "react"
 import { CreateDealModal } from "@/src/presentation/crm/components/modules/deals/create-deal-modal"
 import type { PipelineBoard } from "@/src/domain/crm/pipelines/pipeline.entity"
+import type { PipelineStage } from "@/src/infrastructure/crm/repositories/pipelines/api-pipeline.repository"
 
 export function PipelineBoardPage() {
   const params = useParams<{ id: string }>()
@@ -39,11 +40,11 @@ export function PipelineBoardPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title={pipeline.name}
-        description={pipeline.description ?? "Pipeline board"}
+        title={pipeline.pipeline.name}
+        description="Pipeline board"
         breadcrumb={[
           { label: "Pipelines", href: "/pipelines" },
-          { label: pipeline.name },
+          { label: pipeline.pipeline.name },
         ]}
         actions={
           <Button onClick={() => setShowCreateDeal(true)}>
@@ -62,7 +63,7 @@ export function PipelineBoardPage() {
       {showCreateDeal && (
         <CreateDealModal
           pipelineId={pipelineId}
-          stages={pipeline.stages ?? []}
+          stages={(pipeline.stages ?? []).map((stage): PipelineStage => ({ id: stage.id, pipelineId: pipeline.pipeline.id, name: stage.name, order: stage.displayOrder, color: null, probabilityPercent: stage.probabilityPercent }))}
           onClose={() => setShowCreateDeal(false)}
           onSuccess={() => setShowCreateDeal(false)}
         />
