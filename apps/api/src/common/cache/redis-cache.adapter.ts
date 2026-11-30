@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common'
 import Redis from 'ioredis'
 import { randomUUID } from 'node:crypto'
+import type { ICachePort } from '@crm/shared'
 
 export interface RedisClient {
   get(key: string): Promise<string | null>
@@ -14,7 +15,7 @@ export interface RedisClient {
 }
 
 @Injectable()
-export class RedisCacheAdapter implements OnModuleDestroy {
+export class RedisCacheAdapter implements ICachePort, OnModuleDestroy {
   private readonly logger = new Logger(RedisCacheAdapter.name)
   private readonly redis: RedisClient
   private redisReady: boolean
