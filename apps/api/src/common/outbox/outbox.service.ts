@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common'
 import { DomainEvent } from '@crm/shared'
 import { getDb, outboxEvents } from '@crm/database'
 
-@Injectable()
 export interface OutboxDatabase {
   insert(table: typeof outboxEvents): {
     values(values: typeof outboxEvents.$inferInsert): PromiseLike<unknown>
   }
 }
 
+@Injectable()
 export class OutboxService {
   protected getDatabase(): OutboxDatabase {
     return getDb()
