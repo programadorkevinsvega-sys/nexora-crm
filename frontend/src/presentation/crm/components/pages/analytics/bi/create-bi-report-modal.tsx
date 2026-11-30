@@ -88,7 +88,7 @@ export function CreateBiReportModal({ onClose, onCreated }: Props) {
             <label className="font-bold text-foreground block mb-1">Categoría</label>
             <select
               value={category}
-              onChange={(e) => setCategory(parseBiReportCategory(e.target.value))
+              onChange={(e) => setCategory(parseBiReportCategory(e.target.value))}
               className="w-full px-3 py-2 rounded-lg border bg-background text-foreground"
             >
               <option value="SALES">💼 Ventas & Pipeline</option>
