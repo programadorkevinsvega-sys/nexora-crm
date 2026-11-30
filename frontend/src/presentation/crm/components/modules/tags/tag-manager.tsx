@@ -8,7 +8,8 @@ import { Card } from "@/src/presentation/crm/components/ui/Card"
 import { ConfirmDialog } from "@/src/presentation/crm/components/common/ConfirmDialog"
 import { Pencil, Trash2, Plus } from "lucide-react"
 import { useAuth } from "@/src/presentation/hooks/use-auth"
-import { ApiTagRepository, type Tag } from "@/src/infrastructure/crm/repositories/tags/api-tag.repository"
+import { ApiTagRepository } from "@/src/infrastructure/crm/repositories/tags/api-tag.repository"
+import type { Tag } from "@/src/domain/crm/tags/tag.entity"
 import { ColorPickerField } from "@/src/presentation/crm/components/modules/tags/color-picker-field"
 
 export interface TagManagerProps {
@@ -26,7 +27,10 @@ export function TagManager({ tags }: TagManagerProps) {
   const [deleteId, setDeleteId] = useState<string | null>(null)
 
   const createMutation = useMutation({
-    mutationFn: () => ApiTagRepository.create({ tenantId: tenantId!, name: newName, color: newColor }),
+    mutationFn: () => {
+      if (!tenantId) throw new Error("No se pudo identificar el tenant de la sesión.")
+      return ApiTagRepository.create({ tenantId, name: newName, color: newColor })
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tags"] })
       setNewName("")
@@ -60,7 +64,7 @@ export function TagManager({ tags }: TagManagerProps) {
             <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Tag name" />
           </div>
           <ColorPickerField value={newColor} onChange={setNewColor} />
-          <Button onClick={() => createMutation.mutate()} disabled={!newName || createMutation.isPending}>
+          <Button onClick={() => createMutation.mutate()} disabled={!tenantId || !newName || createMutation.isPending}>
             <Plus className="h-4 w-4" />
             Add
           </Button>
