@@ -5,6 +5,7 @@ import { Zap, Send, TrendingUp, CheckCircle2, AlertCircle, Loader2 } from "lucid
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { api } from "@/src/infrastructure/crm/api/api-client"
 import type { WorkflowStep } from "@/src/domain/crm/automation/workflow.entity"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 interface WorkflowActionInspectorProps {
   step: WorkflowStep
@@ -23,7 +24,7 @@ export function WorkflowActionInspector({ step, onUpdate }: WorkflowActionInspec
     setTesting(true)
     setTestResult(null)
     try {
-      const res: any = await api.post("/api/integrations/execute-action", {
+      const response: unknown = await api.post<unknown>("/api/integrations/execute-action", {
         action: step.action,
         channel: step.config?.channel || "#general",
         message: step.config?.payload || `Prueba de acción nativa ${step.action} desde el diseñador de flujos`,
@@ -32,14 +33,17 @@ export function WorkflowActionInspector({ step, onUpdate }: WorkflowActionInspec
         provider: step.config?.provider || "QUICKBOOKS",
         customerName: "Cliente de Prueba",
       })
-      setTestResult({
-        success: res?.success !== false,
-        message: res?.message || "Acción ejecutada con éxito en la plataforma externa",
-      })
-    } catch (err: any) {
+      if (typeof response !== "object" || response === null || !("success" in response) || typeof response.success !== "boolean") {
+        throw new TypeError("La respuesta de la acción no cumple el contrato esperado")
+      }
+      const message = "message" in response && typeof response.message === "string"
+        ? response.message
+        : "Acción ejecutada con éxito en la plataforma externa"
+      setTestResult({ success: response.success, message })
+    } catch (err: unknown) {
       setTestResult({
         success: false,
-        message: err?.message || `Error al disparar acción hacia ${step.action}`,
+        message: getErrorMessage(err, `Error al disparar acción hacia ${step.action}`),
       })
     } finally {
       setTesting(false)
