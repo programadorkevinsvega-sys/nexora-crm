@@ -169,13 +169,14 @@ export class DispatchWebhookEventHandler {
         responseBody,
         durationMs,
       )
-    } catch (err: any) {
+    } catch (err: unknown) {
       const durationMs = Date.now() - startTime
+      const errorMessage = err instanceof Error ? err.message : 'Network error'
       await this.repo.updateDeliveryLog(
         logId,
         'FAILED',
         undefined,
-        sanitizeWebhookResponse(err.message || 'Network error'),
+        sanitizeWebhookResponse(errorMessage),
         durationMs,
       )
     }
