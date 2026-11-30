@@ -15,13 +15,17 @@ export function CrmHeader() {
   const [notifOpen, setNotifOpen] = useState(false)
 
   const handleLogout = async () => {
-    try { await AuthService.logout() } catch (e) { console.error("Error logging out", e) }
-    finally { clear(); router.push("/login") }
+    try {
+      await AuthService.logout()
+    } finally {
+      clear()
+      router.push("/login")
+    }
   }
 
   const openCmd = () => {
-    if (typeof window !== "undefined" && (window as any).__openCommandPalette) {
-      ;(window as any).__openCommandPalette()
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("nexora:open-command-palette"))
     }
   }
 
