@@ -80,12 +80,12 @@ export const ApiPipelineRepository = {
     return api.get<PipelineBoard>(`/api/pipelines/${id}`)
   },
   async createStage(pipelineId: string, data: Omit<StageCreateInput, "pipelineId">): Promise<Stage> {
-    const response = await api.post<PipelineStage & { createdAt: string; updatedAt: string }>(`/api/pipelines/${pipelineId}/stages`, {
+    const response = await api.post<{ id: string; name: string; displayOrder: number; probabilityPercent: number; createdAt: string }>(`/api/pipelines/${pipelineId}/stages`, {
       name: data.name,
       displayOrder: data.order,
       probabilityPercent: data.probability,
     })
-    return Stage.create({ pipelineId, name: response.name, order: response.order, color: data.color ?? null, probability: response.probabilityPercent }, response.id, response.createdAt, response.updatedAt)
+    return Stage.create({ pipelineId, name: response.name, order: response.displayOrder, color: data.color ?? null, probability: response.probabilityPercent }, response.id, response.createdAt, response.createdAt)
   },
   async reorderStages(pipelineId: string, stageIds: string[]): Promise<void> {
     await api.put<{ id: string }>(`/api/pipelines/${pipelineId}/stages/reorder`, { stageIds })
