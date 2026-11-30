@@ -1,29 +1,60 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Cake, Gift, Clock, Plus, Calendar, Sparkles, CheckCircle2, RefreshCw, Eye, Trash2 } from "lucide-react"
+import { useCallback, useEffect, useState } from "react"
+import { Cake, Gift, Clock, Plus, Calendar, Sparkles, CheckCircle2, RefreshCw, Eye } from "lucide-react"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { Card } from "@/src/presentation/crm/components/ui/Card"
 import { Badge } from "@/src/presentation/crm/components/ui/Badge"
 import { Modal } from "@/src/presentation/crm/components/ui/Modal"
 import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
+import { useAuth } from "@/src/presentation/hooks/use-auth"
+import { useContactsList } from "@src/application/crm/di/hooks"
 import {
   ApiPersonalCrmRepository,
-  LifeEvent,
-  GiftIdea,
-  RelationshipReminder,
+  type LifeEvent,
+  type GiftIdea,
+  type RelationshipReminder,
 } from "@/src/infrastructure/crm/repositories/personal-crm/api-personal-crm.repository"
 
+type PersonalCrmItem = LifeEvent | GiftIdea | RelationshipReminder
+
+function getItemTitle(item: PersonalCrmItem): string {
+  return "name" in item ? item.name : item.title
+}
+
+function getItemDescription(item: PersonalCrmItem): string | null {
+  return item.description
+}
+
+function getItemDate(item: PersonalCrmItem): string | null {
+  if ("happenedAt" in item) return item.happenedAt
+  if ("nextDueDate" in item) return item.nextDueDate
+  return null
+}
+
+function getItemValue(item: PersonalCrmItem): number | null {
+  return "estimatedValue" in item ? item.estimatedValue ?? null : null
+}
+
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "No se pudo completar la operación."
+}
+
 export function PersonalCrmPage() {
+  const { tenantId } = useAuth()
+  const contactsQuery = useContactsList({})
+  const contacts = contactsQuery.data?.data ?? []
+
+  const [selectedContactId, setSelectedContactId] = useState("")
   const [activeTab, setActiveTab] = useState<"EVENTS" | "GIFTS" | "REMINDERS">("EVENTS")
   const [events, setEvents] = useState<LifeEvent[]>([])
   const [gifts, setGifts] = useState<GiftIdea[]>([])
   const [reminders, setReminders] = useState<RelationshipReminder[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const [showCreateModal, setShowCreateModal] = useState(false)
-  const [viewItem, setViewItem] = useState<{ type: string; data: any } | null>(null)
-
+  const [viewItem, setViewItem] = useState<{ type: string; data: PersonalCrmItem } | null>(null)
   const [formName, setFormName] = useState("")
   const [formDesc, setFormDesc] = useState("")
   const [formDate, setFormDate] = useState("")
@@ -31,73 +62,100 @@ export function PersonalCrmPage() {
   const [formEventType, setFormEventType] = useState("BIRTHDAY")
   const [saving, setSaving] = useState(false)
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
+    if (!selectedContactId) {
+      setEvents([])
+      setGifts([])
+      setReminders([])
+      setLoading(false)
+      return
+    }
     try {
       setLoading(true)
-      const [evRes, gfRes, rmRes] = await Promise.all([
-        ApiPersonalCrmRepository.listLifeEvents(),
-        ApiPersonalCrmRepository.listGifts(),
-        ApiPersonalCrmRepository.listReminders(),
+      setErrorMessage(null)
+      const [eventResponse, giftResponse, reminderResponse] = await Promise.all([
+        ApiPersonalCrmRepository.listLifeEvents({ contactId: selectedContactId }),
+        ApiPersonalCrmRepository.listGifts({ contactId: selectedContactId }),
+        ApiPersonalCrmRepository.listReminders({ contactId: selectedContactId }),
       ])
-      setEvents(evRes.data || [])
-      setGifts(gfRes.data || [])
-      setReminders(rmRes.data || [])
-    } catch (err) {
-      console.error("Failed to load Personal CRM data:", err)
+      setEvents(eventResponse.data)
+      setGifts(giftResponse.data)
+      setReminders(reminderResponse.data)
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error))
     } finally {
       setLoading(false)
     }
-  }
+  }, [selectedContactId])
 
-  useEffect(() => { loadData() }, [])
+  useEffect(() => {
+    void loadData()
+  }, [loadData])
 
   const handleToggleReminder = async (id: string) => {
     try {
       await ApiPersonalCrmRepository.toggleReminder(id)
-      setReminders((prev) => prev.map((r) => (r.id === id ? { ...r, isActive: !r.isActive } : r)))
-    } catch (err) {
-      console.error("Failed to toggle reminder:", err)
+      setReminders((previous) => previous.map((reminder) => (
+        reminder.id === id ? { ...reminder, isActive: !(reminder.isActive ?? true) } : reminder
+      )))
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error))
     }
   }
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleCreate = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!tenantId || !selectedContactId || !formName.trim()) return
     setSaving(true)
+    setErrorMessage(null)
     try {
       if (activeTab === "EVENTS") {
         await ApiPersonalCrmRepository.createLifeEvent({
-          contactId: "00000000-0000-0000-0000-000000000001",
-          name: formName,
+          tenantId,
+          contactId: selectedContactId,
+          name: formName.trim(),
           eventType: formEventType,
-          happenedAt: formDate ? new Date(formDate).toISOString() : new Date().toISOString(),
-          description: formDesc || undefined,
+          happenedAt: formDate ? new Date(formDate).toISOString() : null,
+          description: formDesc.trim() || null,
+          isYearlyRecurring: false,
         })
       } else if (activeTab === "GIFTS") {
         await ApiPersonalCrmRepository.createGift({
-          contactId: "00000000-0000-0000-0000-000000000001",
-          name: formName,
+          tenantId,
+          contactId: selectedContactId,
+          name: formName.trim(),
           direction: "GIVEN",
-          description: formDesc || undefined,
-          estimatedValue: formValue ? Number(formValue) : undefined,
+          description: formDesc.trim() || null,
+          estimatedValue: formValue ? Number(formValue) : null,
           status: "IDEA",
+          dateGivenOrReceived: formDate || null,
         })
       } else {
         await ApiPersonalCrmRepository.createReminder({
-          contactId: "00000000-0000-0000-0000-000000000001",
-          title: formName,
+          tenantId,
+          contactId: selectedContactId,
+          title: formName.trim(),
+          description: formDesc.trim() || null,
           frequencyType: "MONTHLY",
-          nextDueDate: formDate ? new Date(formDate).toISOString() : new Date().toISOString(),
+          frequencyInterval: 1,
+          nextDueDate: formDate ? new Date(formDate).toISOString() : null,
+          isActive: true,
         })
       }
       setShowCreateModal(false)
-      setFormName(""); setFormDesc(""); setFormDate(""); setFormValue("")
-      loadData()
-    } catch (err) {
-      console.error("Failed to create record:", err)
+      setFormName("")
+      setFormDesc("")
+      setFormDate("")
+      setFormValue("")
+      await loadData()
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error))
     } finally {
       setSaving(false)
     }
   }
+
+  if (contactsQuery.isLoading) return <Skeleton className="h-64" />
 
   return (
     <div className="space-y-6">
@@ -109,14 +167,25 @@ export function PersonalCrmPage() {
           <p className="text-xs text-muted-foreground">Momentos clave, aniversarios, ideas de obsequios y cadencias de contacto.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={loadData} disabled={loading} className="gap-1 text-xs">
+          <Button variant="outline" size="sm" onClick={() => void loadData()} disabled={loading || !selectedContactId} className="gap-1 text-xs">
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Actualizar
           </Button>
-          <Button size="sm" onClick={() => setShowCreateModal(true)} className="gap-1 text-xs">
+          <Button size="sm" onClick={() => setShowCreateModal(true)} disabled={!tenantId || !selectedContactId} className="gap-1 text-xs">
             <Plus className="h-3.5 w-3.5" /> Nuevo Registro
           </Button>
         </div>
       </div>
+
+      <div className="space-y-2">
+        <label htmlFor="personal-crm-contact" className="text-xs font-semibold text-foreground">Contacto</label>
+        <select id="personal-crm-contact" value={selectedContactId} onChange={(event) => setSelectedContactId(event.target.value)} className="w-full max-w-lg rounded-lg border border-input bg-background p-2 text-sm">
+          <option value="">Selecciona un contacto</option>
+          {contacts.map((contact) => <option key={contact.id} value={contact.id}>{contact.firstName} {contact.lastName ?? ""}</option>)}
+        </select>
+      </div>
+
+      {errorMessage && <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-500">{errorMessage}</p>}
+      {!selectedContactId && <p className="text-sm text-muted-foreground">Selecciona un contacto para consultar o crear sus eventos, regalos y recordatorios.</p>}
 
       <div className="flex gap-2 border-b border-border pb-2">
         <button onClick={() => setActiveTab("EVENTS")} className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${activeTab === "EVENTS" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"}`}>
@@ -134,77 +203,68 @@ export function PersonalCrmPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><Skeleton className="h-36" /><Skeleton className="h-36" /></div>
       ) : activeTab === "EVENTS" ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {events.map((e) => (
-            <Card key={e.id} className="p-4 border shadow-sm space-y-3 flex flex-col justify-between hover:border-primary/40 transition-colors">
+          {events.map((item) => (
+            <Card key={item.id} className="p-4 border shadow-sm space-y-3 flex flex-col justify-between">
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between"><Badge variant="secondary" className="text-[10px]">{e.eventType}</Badge><span className="text-[11px] text-muted-foreground flex items-center gap-1 font-mono"><Calendar className="h-3 w-3" /> {e.happenedAt ? new Date(e.happenedAt).toLocaleDateString() : "Periódico"}</span></div>
-                <h3 className="font-bold text-sm text-foreground">{e.name}</h3>
-                {e.description && <p className="text-xs text-muted-foreground line-clamp-2">{e.description}</p>}
+                <div className="flex items-center justify-between"><Badge variant="secondary" className="text-[10px]">{item.eventType}</Badge><span className="text-[11px] text-muted-foreground flex items-center gap-1 font-mono"><Calendar className="h-3 w-3" /> {item.happenedAt ? new Date(item.happenedAt).toLocaleDateString() : "Sin fecha"}</span></div>
+                <h3 className="font-bold text-sm text-foreground">{item.name}</h3>
+                {item.description && <p className="text-xs text-muted-foreground line-clamp-2">{item.description}</p>}
               </div>
-              <div className="flex justify-end pt-2 border-t"><Button variant="ghost" size="sm" onClick={() => setViewItem({ type: "Evento de Vida", data: e })} className="h-7 text-xs gap-1"><Eye className="h-3 w-3" /> Ver Detalle</Button></div>
+              <div className="flex justify-end pt-2 border-t"><Button variant="ghost" size="sm" onClick={() => setViewItem({ type: "Evento de Vida", data: item })} className="h-7 text-xs gap-1"><Eye className="h-3 w-3" /> Ver Detalle</Button></div>
             </Card>
           ))}
         </div>
       ) : activeTab === "GIFTS" ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {gifts.map((g) => (
-            <Card key={g.id} className="p-4 border shadow-sm space-y-3 flex flex-col justify-between hover:border-primary/40 transition-colors">
+          {gifts.map((item) => (
+            <Card key={item.id} className="p-4 border shadow-sm space-y-3 flex flex-col justify-between">
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between"><Badge variant="outline" className="text-[10px] text-amber-600 border-amber-500/30">{g.status}</Badge>{g.estimatedValue != null && <span className="font-bold font-mono text-xs text-emerald-600">${g.estimatedValue}</span>}</div>
-                <h3 className="font-bold text-sm text-foreground">{g.name}</h3>
-                {g.description && <p className="text-xs text-muted-foreground line-clamp-2">{g.description}</p>}
+                <div className="flex items-center justify-between"><Badge variant="outline" className="text-[10px] text-amber-600 border-amber-500/30">{item.status ?? "IDEA"}</Badge>{item.estimatedValue != null && <span className="font-bold font-mono text-xs text-emerald-600">${item.estimatedValue}</span>}</div>
+                <h3 className="font-bold text-sm text-foreground">{item.name}</h3>
+                {item.description && <p className="text-xs text-muted-foreground line-clamp-2">{item.description}</p>}
               </div>
-              <div className="flex justify-end pt-2 border-t"><Button variant="ghost" size="sm" onClick={() => setViewItem({ type: "Idea de Regalo", data: g })} className="h-7 text-xs gap-1"><Eye className="h-3 w-3" /> Ver Detalle</Button></div>
+              <div className="flex justify-end pt-2 border-t"><Button variant="ghost" size="sm" onClick={() => setViewItem({ type: "Idea de Regalo", data: item })} className="h-7 text-xs gap-1"><Eye className="h-3 w-3" /> Ver Detalle</Button></div>
             </Card>
           ))}
         </div>
       ) : (
         <div className="space-y-3">
-          {reminders.map((r) => (
-            <Card key={r.id} className={`p-3.5 border flex items-center justify-between transition-colors ${!r.isActive ? "bg-muted/10 opacity-70" : "bg-card"}`}>
+          {reminders.map((item) => (
+            <Card key={item.id} className={`p-3.5 border flex items-center justify-between transition-colors ${!item.isActive ? "bg-muted/10 opacity-70" : "bg-card"}`}>
               <div className="flex items-center gap-3">
-                <button onClick={() => handleToggleReminder(r.id)} className={`h-5 w-5 rounded border flex items-center justify-center ${!r.isActive ? "bg-emerald-500 text-white border-emerald-500" : "border-input hover:border-primary"}`}>
-                  {!r.isActive && <CheckCircle2 className="h-3.5 w-3.5" />}
+                <button onClick={() => void handleToggleReminder(item.id)} className={`h-5 w-5 rounded border flex items-center justify-center ${!item.isActive ? "bg-emerald-500 text-white border-emerald-500" : "border-input hover:border-primary"}`}>
+                  {!item.isActive && <CheckCircle2 className="h-3.5 w-3.5" />}
                 </button>
                 <div>
-                  <p className={`text-xs font-semibold ${!r.isActive ? "line-through text-muted-foreground" : "text-foreground"}`}>{r.title}</p>
-                  <p className="text-[11px] text-muted-foreground font-mono">Vence: {r.nextDueDate ? new Date(r.nextDueDate).toLocaleDateString() : r.frequencyType}</p>
+                  <p className={`text-xs font-semibold ${!item.isActive ? "line-through text-muted-foreground" : "text-foreground"}`}>{item.title}</p>
+                  <p className="text-[11px] text-muted-foreground font-mono">Vence: {item.nextDueDate ? new Date(item.nextDueDate).toLocaleDateString() : item.frequencyType ?? "Sin frecuencia"}</p>
                 </div>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => setViewItem({ type: "Recordatorio", data: r })} className="h-7 text-xs gap-1"><Eye className="h-3 w-3" /> Detalle</Button>
+              <Button variant="ghost" size="sm" onClick={() => setViewItem({ type: "Recordatorio", data: item })} className="h-7 text-xs gap-1"><Eye className="h-3 w-3" /> Detalle</Button>
             </Card>
           ))}
         </div>
       )}
 
-      {/* Modal Nuevo Registro */}
       <Modal open={showCreateModal} onClose={() => setShowCreateModal(false)} title={`Nuevo Registro — ${activeTab === "EVENTS" ? "Evento de Vida" : activeTab === "GIFTS" ? "Idea de Regalo" : "Recordatorio"}`}>
         <form onSubmit={handleCreate} className="space-y-4">
-          <div className="space-y-1.5"><label className="text-xs font-semibold">Nombre / Título *</label><input required value={formName} onChange={(e) => setFormName(e.target.value)} placeholder="Ej. Cumpleaños, Aniversario, Regalo Premium" className="w-full rounded-lg border border-input bg-background p-2 text-xs" /></div>
-          {activeTab === "EVENTS" && (
-            <div className="space-y-1.5"><label className="text-xs font-semibold">Tipo de Evento</label><select value={formEventType} onChange={(e) => setFormEventType(e.target.value)} className="w-full rounded-lg border border-input bg-background p-2 text-xs"><option value="BIRTHDAY">Cumpleaños</option><option value="ANNIVERSARY">Aniversario Laboral / Comercial</option><option value="MILESTONE">Hito Clave</option></select></div>
-          )}
-          {activeTab === "GIFTS" && (
-            <div className="space-y-1.5"><label className="text-xs font-semibold">Valor Estimado ($)</label><input type="number" value={formValue} onChange={(e) => setFormValue(e.target.value)} placeholder="0.00" className="w-full rounded-lg border border-input bg-background p-2 text-xs" /></div>
-          )}
-          {activeTab !== "GIFTS" && (
-            <div className="space-y-1.5"><label className="text-xs font-semibold">Fecha</label><input type="date" value={formDate} onChange={(e) => setFormDate(e.target.value)} className="w-full rounded-lg border border-input bg-background p-2 text-xs" /></div>
-          )}
-          <div className="space-y-1.5"><label className="text-xs font-semibold">Descripción / Notas</label><textarea rows={3} value={formDesc} onChange={(e) => setFormDesc(e.target.value)} placeholder="Detalles adicionales..." className="w-full rounded-lg border border-input bg-background p-2 text-xs" /></div>
-          <div className="flex justify-end gap-2 pt-2"><Button variant="ghost" type="button" onClick={() => setShowCreateModal(false)}>Cancelar</Button><Button type="submit" disabled={saving || !formName.trim()}>{saving ? "Guardando..." : "Crear Registro"}</Button></div>
+          <div className="space-y-1.5"><label className="text-xs font-semibold">Nombre / Título *</label><input required value={formName} onChange={(event) => setFormName(event.target.value)} placeholder="Ej. Cumpleaños, Aniversario, Regalo Premium" className="w-full rounded-lg border border-input bg-background p-2 text-xs" /></div>
+          {activeTab === "EVENTS" && <div className="space-y-1.5"><label className="text-xs font-semibold">Tipo de Evento</label><select value={formEventType} onChange={(event) => setFormEventType(event.target.value)} className="w-full rounded-lg border border-input bg-background p-2 text-xs"><option value="BIRTHDAY">Cumpleaños</option><option value="ANNIVERSARY">Aniversario Laboral / Comercial</option><option value="MILESTONE">Hito Clave</option></select></div>}
+          {activeTab === "GIFTS" && <div className="space-y-1.5"><label className="text-xs font-semibold">Valor Estimado ($)</label><input type="number" value={formValue} onChange={(event) => setFormValue(event.target.value)} placeholder="0.00" className="w-full rounded-lg border border-input bg-background p-2 text-xs" /></div>}
+          {activeTab !== "GIFTS" && <div className="space-y-1.5"><label className="text-xs font-semibold">Fecha</label><input type="date" value={formDate} onChange={(event) => setFormDate(event.target.value)} className="w-full rounded-lg border border-input bg-background p-2 text-xs" /></div>}
+          <div className="space-y-1.5"><label className="text-xs font-semibold">Descripción / Notas</label><textarea rows={3} value={formDesc} onChange={(event) => setFormDesc(event.target.value)} placeholder="Detalles adicionales..." className="w-full rounded-lg border border-input bg-background p-2 text-xs" /></div>
+          <div className="flex justify-end gap-2 pt-2"><Button variant="ghost" type="button" onClick={() => setShowCreateModal(false)}>Cancelar</Button><Button type="submit" disabled={saving || !tenantId || !selectedContactId || !formName.trim()}>{saving ? "Guardando..." : "Crear Registro"}</Button></div>
         </form>
       </Modal>
 
-      {/* Modal Ver Detalle */}
       <Modal open={!!viewItem} onClose={() => setViewItem(null)} title={viewItem?.type || "Detalle"}>
         {viewItem && (
           <div className="space-y-3">
             <div className="p-3 bg-muted/40 rounded-lg space-y-2 text-xs">
-              <p className="font-bold text-sm text-foreground">{viewItem.data.name || viewItem.data.title}</p>
-              {viewItem.data.description && <p className="text-muted-foreground whitespace-pre-wrap">{viewItem.data.description}</p>}
-              {viewItem.data.happenedAt && <p className="font-mono text-muted-foreground">Fecha: {new Date(viewItem.data.happenedAt).toLocaleDateString()}</p>}
-              {viewItem.data.nextDueDate && <p className="font-mono text-muted-foreground">Próximo Vencimiento: {new Date(viewItem.data.nextDueDate).toLocaleDateString()}</p>}
-              {viewItem.data.estimatedValue != null && <p className="font-mono text-emerald-600 font-bold">Valor: ${viewItem.data.estimatedValue}</p>}
+              <p className="font-bold text-sm text-foreground">{getItemTitle(viewItem.data)}</p>
+              {getItemDescription(viewItem.data) && <p className="text-muted-foreground whitespace-pre-wrap">{getItemDescription(viewItem.data)}</p>}
+              {getItemDate(viewItem.data) && <p className="font-mono text-muted-foreground">Fecha: {new Date(getItemDate(viewItem.data) as string).toLocaleDateString()}</p>}
+              {getItemValue(viewItem.data) !== null && <p className="font-mono text-emerald-600 font-bold">Valor: ${getItemValue(viewItem.data)}</p>}
             </div>
             <div className="flex justify-end pt-2"><Button onClick={() => setViewItem(null)}>Cerrar</Button></div>
           </div>
