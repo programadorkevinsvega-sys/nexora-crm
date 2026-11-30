@@ -166,8 +166,8 @@ export class DrizzleSocialInboxRepository implements SocialInboxRepository {
 
   private mapRule(row: typeof socialAutoResponderRules.$inferSelect): SocialAutoResponderRule {
     return new SocialAutoResponderRule(
-      row.id, row.tenantId, row.name, row.platform, row.triggerKeywords ?? [],
-      row.responseMode, row.staticReplies ?? [], row.aiPrompt ?? undefined,
+      row.id, row.tenantId, row.name, row.platform, parseStringArray(row.triggerKeywords, 'triggerKeywords'),
+      row.responseMode, parseStringArray(row.staticReplies, 'staticReplies'), row.aiPrompt ?? undefined,
       row.sendPrivateDm, row.autoCreateLead, row.pipelineId ?? undefined,
       row.stageId ?? undefined, row.isEnabled, row.createdAt, row.updatedAt
     )
