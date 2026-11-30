@@ -124,13 +124,14 @@ export function LeadScoringPage() {
       return
     }
 
-    let parsedVal: unknown = newRuleValue.trim()
+    const normalizedValue = newRuleValue.trim()
+    let parsedVal: string | number | boolean = normalizedValue
     if (newRuleOperator === "GREATER_THAN" || newRuleOperator === "LESS_THAN") {
-      const num = Number(parsedVal)
-      if (!isNaN(num)) parsedVal = num
-    } else if (parsedVal.toLowerCase() === "true") {
+      const num = Number(normalizedValue)
+      if (normalizedValue.length > 0 && Number.isFinite(num)) parsedVal = num
+    } else if (normalizedValue.toLowerCase() === "true") {
       parsedVal = true
-    } else if (parsedVal.toLowerCase() === "false") {
+    } else if (normalizedValue.toLowerCase() === "false") {
       parsedVal = false
     }
 
