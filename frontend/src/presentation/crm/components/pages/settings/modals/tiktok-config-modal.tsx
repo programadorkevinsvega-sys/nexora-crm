@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react"
 import { Copy, Check, X, ExternalLink, Sparkles, Smartphone } from "lucide-react"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { ApiIntegrationsRepository } from "@/src/infrastructure/crm/repositories/integrations/api-integrations.repository"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 interface TiktokConfigModalProps {
   open: boolean
@@ -51,8 +52,8 @@ export function TiktokConfigModal({ open, onClose, onSuccess }: TiktokConfigModa
       })
       onSuccess()
       onClose()
-    } catch (err: any) {
-      setError(err?.message || "Error al guardar configuración de TikTok")
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Error al guardar configuración de TikTok"))
     } finally {
       setSaving(false)
     }
