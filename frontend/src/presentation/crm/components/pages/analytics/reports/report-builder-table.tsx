@@ -3,10 +3,10 @@
 import React, { useState } from "react"
 import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react"
 import { Badge } from "@/src/presentation/crm/components/ui/Badge"
-import type { ReportColumn } from "./report-builder.types"
+import type { ReportColumn, ReportRow, ReportCellValue } from "./report-builder.types"
 
 interface ReportBuilderTableProps {
-  data: Record<string, any>[]
+  data: ReportRow[]
   columns: ReportColumn[]
 }
 
@@ -46,7 +46,7 @@ export function ReportBuilderTable({ data, columns }: ReportBuilderTableProps) {
   const totalPages = Math.ceil(sortedData.length / pageSize) || 1
   const paginatedData = sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
-  const renderCell = (col: ReportColumn, value: any) => {
+  const renderCell = (col: ReportColumn, value: ReportCellValue) => {
     if (value === null || value === undefined || value === "") {
       return <span className="text-muted-foreground/50 italic">—</span>
     }
@@ -58,7 +58,7 @@ export function ReportBuilderTable({ data, columns }: ReportBuilderTableProps) {
       case "number":
         return <span className="font-mono">{Number(value).toLocaleString()}</span>
       case "date":
-        return <span className="text-muted-foreground">{new Date(value).toLocaleDateString()}</span>
+        return <span className="text-muted-foreground">{typeof value === "string" || typeof value === "number" ? new Date(value).toLocaleDateString() : String(value)}</span>
       case "badge":
         return (
           <Badge
@@ -116,7 +116,7 @@ export function ReportBuilderTable({ data, columns }: ReportBuilderTableProps) {
               </tr>
             ) : (
               paginatedData.map((row, idx) => (
-                <tr key={row.id || idx} className="hover:bg-muted/30 transition-colors">
+                <tr key={String(row.id ?? idx)} className="hover:bg-muted/30 transition-colors">
                   <td className="py-2.5 px-4 text-center font-mono text-muted-foreground/60">
                     {(currentPage - 1) * pageSize + idx + 1}
                   </td>
