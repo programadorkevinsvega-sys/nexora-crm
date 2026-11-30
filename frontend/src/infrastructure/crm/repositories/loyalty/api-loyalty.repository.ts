@@ -2,6 +2,7 @@ import { api } from "../../api/api-client"
 import type { CustomerSegmentRepository } from "@/src/domain/crm/loyalty/customer-segment.repository"
 import { CustomerSegment, type SegmentCreateInput } from "@/src/domain/crm/loyalty/customer-segment.entity"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import { LoyaltyProfile as DomainLoyaltyProfile } from "@/src/domain/crm/loyalty/loyalty-profile.entity"
 
 export interface CustomerMetrics {
   churnRiskScore: number | null
@@ -11,7 +12,11 @@ export interface CustomerMetrics {
 }
 
 export interface LoyaltyProfile {
+  id: string
+  tenantId: string
   contactId: string
+  createdAt: string
+  updatedAt: string
   balance?: number
   points?: number
   tier?: string
@@ -122,13 +127,23 @@ export class ApiLoyaltyRepository implements CustomerSegmentRepository {
   }
 
   static async getProfile(contactId: string): Promise<LoyaltyProfile | null> {
-    const response: unknown = await api.get<unknown>(`/api/loyalty/profile/${contactId}`)
+    const response: unknown = await api.get<unknown>(`/api/loyalty/profiles/${contactId}`)
     if (!isRecord(response)) return null
-    const balance = numberOrNull(response.pointsBalance) ?? numberOrNull(response.balance)
+    const id = stringOrNull(response.id)
+    const tenantId = stringOrNull(response.tenantId)
+    const createdAt = stringOrNull(response.createdAt)
+    const updatedAt = stringOrNull(response.updatedAt)
+    if (!id || !tenantId || !createdAt || !updatedAt) throw new TypeError("Loyalty profile response is missing identity or timestamp fields")
+    const balance = numberOrNull(response.loyaltyPointsBalance) ?? numberOrNull(response.pointsBalance) ?? numberOrNull(response.balance)
     const tier = stringOrNull(response.tier) ?? stringOrNull(response.tierLevel) ?? undefined
     return {
+      id,
+      tenantId,
       contactId,
-      ...(balance !== null ? { balance, points: balance, loyaltyPointsBalance: balance } : {}),
+      createdAt,
+      updatedAt,
+      loyaltyPointsBalance: balance ?? 0,
+      ...(balance !== null ? { balance, points: balance } : {}),
       ...(tier ? { tier, tierLevel: tier } : {}),
       totalLifetimeValue: numberOrNull(response.totalLifetimeValue) ?? undefined,
       totalPurchasesCount: numberOrNull(response.totalPurchasesCount) ?? undefined,
@@ -151,11 +166,35 @@ export class ApiLoyaltyRepository implements CustomerSegmentRepository {
     }
   }
 
-  static async earnPoints(contactId: string, points: number): Promise<unknown> {
-    return api.post<unknown>('/api/loyalty/earn', { contactId, points })
+  private static toDomainProfile(profile: LoyaltyProfile): DomainLoyaltyProfile {
+    return DomainLoyaltyProfile.create({
+      tenantId: profile.tenantId,
+      contactId: profile.contactId,
+      loyaltyPointsBalance: profile.loyaltyPointsBalance,
+      tierLevel: profile.tierLevel ?? profile.tier ?? 'BRONZE',
+      totalLifetimeValue: profile.totalLifetimeValue ?? 0,
+      totalPurchasesCount: profile.totalPurchasesCount ?? 0,
+      averageOrderValue: profile.averageOrderValue ?? 0,
+      lastPurchaseDate: profile.lastPurchaseDate ?? null,
+    }, profile.id, profile.createdAt, profile.updatedAt)
   }
 
-  static async redeemPoints(contactId: string, points: number): Promise<unknown> {
-    return api.post<unknown>('/api/loyalty/redeem', { contactId, points })
+  static async getByContactId(contactId: string): Promise<DomainLoyaltyProfile | null> {
+    const profile = await this.getProfile(contactId)
+    return profile ? this.toDomainProfile(profile) : null
+  }
+
+  static async earnPoints(contactId: string, points: number): Promise<DomainLoyaltyProfile> {
+    await api.post<unknown>(`/api/loyalty/profiles/${contactId}/earn`, { points })
+    const profile = await this.getProfile(contactId)
+    if (!profile) throw new Error("Loyalty profile was not found after earning points")
+    return this.toDomainProfile(profile)
+  }
+
+  static async redeemPoints(contactId: string, points: number): Promise<DomainLoyaltyProfile> {
+    await api.post<unknown>(`/api/loyalty/profiles/${contactId}/redeem`, { points })
+    const profile = await this.getProfile(contactId)
+    if (!profile) throw new Error("Loyalty profile was not found after redeeming points")
+    return this.toDomainProfile(profile)
   }
 }
