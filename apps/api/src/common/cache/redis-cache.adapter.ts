@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common'
 import Redis from 'ioredis'
+import { randomUUID } from 'node:crypto'
 
 export interface RedisClient {
   get(key: string): Promise<string | null>
@@ -8,6 +9,7 @@ export interface RedisClient {
   del(...keys: string[]): Promise<number>
   scan(cursor: string, ...args: Array<string | number>): Promise<[string, string[]]>
   quit(): Promise<string>
+  eval(script: string, numberOfKeys: number, ...args: string[]): Promise<number>
   on(event: 'ready', listener: () => void): unknown
 }
 
@@ -16,6 +18,7 @@ export class RedisCacheAdapter implements OnModuleDestroy {
   private readonly logger = new Logger(RedisCacheAdapter.name)
   private readonly redis: RedisClient
   private redisReady: boolean
+  private readonly lockTokens = new Map<string, string>()
 
   constructor(redisClient?: RedisClient) {
     this.redis = redisClient ?? new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
@@ -71,6 +74,40 @@ export class RedisCacheAdapter implements OnModuleDestroy {
       } while (cursor !== '0')
     } catch (error) {
       this.logger.error(`Redis SCAN/DEL failed for pattern ${pattern}`, error instanceof Error ? error.stack : undefined)
+    }
+  }
+
+  async deletePattern(resource: string): Promise<void> {
+    await this.deleteByPattern(`crm:${resource}:*`)
+  }
+
+  async acquireLock(resource: string, ttlMilliseconds: number): Promise<boolean> {
+    if (!this.redisReady) return false
+    if (!Number.isInteger(ttlMilliseconds) || ttlMilliseconds <= 0) {
+      throw new RangeError('Lock TTL must be a positive integer')
+    }
+    const key = `lock:${resource}`
+    const token = randomUUID()
+    try {
+      const result = await this.redis.set(key, token, 'PX', ttlMilliseconds, 'NX')
+      if (result !== 'OK') return false
+      this.lockTokens.set(key, token)
+      return true
+    } catch (error) {
+      this.logger.error(`Redis lock acquisition failed for key ${key}`, error instanceof Error ? error.stack : undefined)
+      return false
+    }
+  }
+
+  async releaseLock(resource: string): Promise<void> {
+    const key = `lock:${resource}`
+    const token = this.lockTokens.get(key)
+    if (!token || !this.redisReady) return
+    const releaseScript = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end"
+    try {
+      await this.redis.eval(releaseScript, 1, key, token)
+    } finally {
+      this.lockTokens.delete(key)
     }
   }
 
