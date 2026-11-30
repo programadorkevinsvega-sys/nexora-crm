@@ -18,13 +18,14 @@ import type { ToggleReminderUseCase } from "../../personal-crm/use-cases/toggle-
 import type { ListPetsUseCase } from "../../personal-crm/queries/list-pets.use-case"
 import type { CreatePetUseCase } from "../../personal-crm/use-cases/create-pet.use-case"
 
-export function useLifeEventsList(params?: Parameters<ListLifeEventsUseCase['execute']>[0]) {
+export function useLifeEventsList(contactId: string) {
   return useQuery({
-    queryKey: ["personal-crm", "life-events", params],
+    queryKey: ["personal-crm", "life-events", contactId],
     queryFn: async () => {
       const uc = container.resolve<ListLifeEventsUseCase>(DI_TOKENS.ListLifeEvents)
-      return unwrap(await uc.execute(params))
+      return unwrap(await uc.execute(contactId))
     },
+    enabled: contactId.length > 0,
   })
 }
 
@@ -40,13 +41,14 @@ export function useCreateLifeEvent() {
   })
 }
 
-export function useGiftsList(params?: Parameters<ListGiftsUseCase['execute']>[0]) {
+export function useGiftsList(contactId: string) {
   return useQuery({
-    queryKey: ["personal-crm", "gifts", params],
+    queryKey: ["personal-crm", "gifts", contactId],
     queryFn: async () => {
       const uc = container.resolve<ListGiftsUseCase>(DI_TOKENS.ListGifts)
-      return unwrap(await uc.execute(params))
+      return unwrap(await uc.execute(contactId))
     },
+    enabled: contactId.length > 0,
   })
 }
 
@@ -62,13 +64,14 @@ export function useCreateGift() {
   })
 }
 
-export function useDebtsList(params?: Parameters<ListDebtsUseCase['execute']>[0]) {
+export function useDebtsList(contactId: string) {
   return useQuery({
-    queryKey: ["personal-crm", "debts", params],
+    queryKey: ["personal-crm", "debts", contactId],
     queryFn: async () => {
       const uc = container.resolve<ListDebtsUseCase>(DI_TOKENS.ListDebts)
-      return unwrap(await uc.execute(params))
+      return unwrap(await uc.execute(contactId))
     },
+    enabled: contactId.length > 0,
   })
 }
 
@@ -96,13 +99,14 @@ export function useSettleDebt() {
   })
 }
 
-export function useRemindersList(params?: Parameters<ListRemindersUseCase['execute']>[0]) {
+export function useRemindersList(contactId: string) {
   return useQuery({
-    queryKey: ["personal-crm", "reminders", params],
+    queryKey: ["personal-crm", "reminders", contactId],
     queryFn: async () => {
       const uc = container.resolve<ListRemindersUseCase>(DI_TOKENS.ListReminders)
-      return unwrap(await uc.execute(params))
+      return unwrap(await uc.execute(contactId))
     },
+    enabled: contactId.length > 0,
   })
 }
 
@@ -130,13 +134,14 @@ export function useToggleReminder() {
   })
 }
 
-export function usePetsList(params?: Parameters<ListPetsUseCase['execute']>[0]) {
+export function usePetsList(contactId: string) {
   return useQuery({
-    queryKey: ["personal-crm", "pets", params],
+    queryKey: ["personal-crm", "pets", contactId],
     queryFn: async () => {
       const uc = container.resolve<ListPetsUseCase>(DI_TOKENS.ListPets)
-      return unwrap(await uc.execute(params))
+      return unwrap(await uc.execute(contactId))
     },
+    enabled: contactId.length > 0,
   })
 }
 
