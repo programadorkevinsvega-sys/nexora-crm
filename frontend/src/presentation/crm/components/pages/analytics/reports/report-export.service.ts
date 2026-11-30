@@ -1,9 +1,9 @@
 import * as XLSX from 'xlsx'
-import type { ReportColumn } from './report-builder.types'
+import type { ReportColumn, ReportRow } from './report-builder.types'
 
 export class ReportExportService {
   static exportToExcel(
-    data: Record<string, any>[],
+    data: ReportRow[],
     columns: ReportColumn[],
     fileName = 'Reporte_Personalizado_NexoraCRM'
   ): void {
