@@ -6,6 +6,8 @@ export interface TagFilters {
   search?: string
   cursor?: string
   limit?: number
+  cursor?: string
+  limit?: number
 }
 
 export type TagRepository = Repository<Tag, TagCreateInput, TagUpdateInput, TagFilters>
