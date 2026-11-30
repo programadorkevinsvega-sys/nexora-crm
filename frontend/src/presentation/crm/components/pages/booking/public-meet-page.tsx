@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { ApiBookingRepository } from '@src/infrastructure/crm/repositories/booking/api-booking.repository'
 import type { BookingLink, AvailableTimeSlot, BookingAppointment, CreateBookingAppointment } from '@crm/contracts'
 import { Clock, Video } from 'lucide-react'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 import { MeetConfirmedView } from './meet-confirmed-view'
 import { MeetBookingForm } from './meet-booking-form'
 
@@ -16,7 +17,7 @@ export function PublicMeetPage({ slug }: { slug: string }) {
   useEffect(() => {
     ApiBookingRepository.getPublicBookingPage(slug)
       .then(setData)
-      .catch((err: any) => setError(err?.message || 'Página de reserva no encontrada'))
+      .catch((err: unknown) => setError(getErrorMessage(err, 'Página de reserva no encontrada')))
       .finally(() => setLoading(false))
   }, [slug])
 
@@ -24,8 +25,8 @@ export function PublicMeetPage({ slug }: { slug: string }) {
     try {
       const appt = await ApiBookingRepository.createPublicAppointment(slug, dto)
       setConfirmedAppointment(appt)
-    } catch (err: any) {
-      alert(err.message || 'Error al agendar cita')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al agendar cita'))
     }
   }
 
