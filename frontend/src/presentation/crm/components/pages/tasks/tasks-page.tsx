@@ -97,26 +97,11 @@ export function TasksListPage() {
           createTask({ tenantId, assignedUserId: userId, title: data.title, description: data.description || null, dueDate: data.dueDate }, { onSuccess: () => { setShowCreate(false); reset() } })
         })} className="space-y-4">
           <FormInput label="Título de la Tarea *" registration={register("title")} error={errors.title} required placeholder="ej. Llamar a director de Stripe para seguimiento" />
-          <div className="grid grid-cols-2 gap-4">
-            <FormSelect label="Tipo de Tarea" registration={register("taskType")} options={[
-              { label: "Por Hacer (TODO)", value: "TODO" },
-              { label: "Llamada Telefónica", value: "CALL" },
-              { label: "Envío de Correo", value: "EMAIL" },
-              { label: "Reunión Comercial", value: "MEETING" },
-              { label: "Seguimiento Deal", value: "FOLLOW_UP" },
-            ]} />
-            <FormSelect label="Prioridad" registration={register("priority")} options={[
-              { label: "Baja", value: "LOW" },
-              { label: "Media", value: "MEDIUM" },
-              { label: "Alta", value: "HIGH" },
-              { label: "Urgente", value: "URGENT" },
-            ]} />
-          </div>
           <FormInput label="Fecha Límite *" type="date" registration={register("dueDate")} error={errors.dueDate} required />
           <FormInput label="Descripción / Notas" registration={register("description")} error={errors.description} placeholder="Detalles de la tarea..." />
           <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <Button variant="ghost" type="button" onClick={() => setShowCreate(false)}>Cancelar</Button>
-            <Button type="submit" disabled={isCreating} className="bg-cyan-600 hover:bg-cyan-500 text-white">{isCreating ? "Guardando..." : "Crear Tarea"}</Button>
+            <Button type="submit" disabled={isCreating || !tenantId || !userId} className="bg-cyan-600 hover:bg-cyan-500 text-white">{isCreating ? "Guardando..." : "Crear Tarea"}</Button>
           </div>
         </form>
       </Modal>
