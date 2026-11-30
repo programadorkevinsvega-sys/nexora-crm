@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { ApiBookingRepository } from '@src/infrastructure/crm/repositories/booking/api-booking.repository'
 import type { BookingLink } from '@crm/contracts'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 
 interface Props {
   onClose: () => void
@@ -34,8 +35,8 @@ export function CreateBookingModal({ onClose, onCreated }: Props) {
       })
       onCreated(created)
       onClose()
-    } catch (err: any) {
-      alert(err.message || 'Error al crear enlace')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al crear enlace'))
     } finally {
       setSubmitting(false)
     }
@@ -89,7 +90,7 @@ export function CreateBookingModal({ onClose, onCreated }: Props) {
               <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Plataforma</label>
               <select
                 value={formLocation}
-                onChange={(e) => setFormLocation(e.target.value as any)}
+                onChange={(e) => setFormLocation(e.target.value === 'ZOOM' ? 'ZOOM' : 'GOOGLE_MEET')}
                 className="w-full px-3 py-2 border rounded-lg text-sm dark:bg-gray-800 dark:border-gray-700"
               >
                 <option value="GOOGLE_MEET">Google Meet</option>
