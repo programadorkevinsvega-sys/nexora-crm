@@ -1,5 +1,6 @@
 import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import type { Pagination } from "@/src/domain/crm/common/value-objects/Pagination"
 import type { PipelineBoard } from "@/src/domain/crm/pipelines/pipeline.entity"
 import { Stage, type StageCreateInput } from "@/src/domain/crm/pipelines/stage.entity"
 
@@ -41,7 +42,7 @@ export interface PipelineFilters {
 }
 
 export const ApiPipelineRepository = {
-  async list(filters: PipelineFilters = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Pipeline>> {
+  async list(filters: PipelineFilters = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Pipeline>> {
     const params = { ...filters, cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
     const response = await api.get<PaginatedResult<Pipeline> | Pipeline[] | null>(`/api/pipelines${qs(params)}`)
 
