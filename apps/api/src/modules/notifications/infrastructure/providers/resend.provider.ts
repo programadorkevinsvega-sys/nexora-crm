@@ -16,9 +16,9 @@ export class ResendEmailProvider implements EmailProvider {
         text: options.isHtml ? '' : options.body,
         html: options.isHtml ? options.body : '',
       })
-      return { success: true, provider: this.name, providerMessageId: (result as any)?.data?.id ?? undefined }
-    } catch (error: any) {
-      return { success: false, provider: this.name, error: error.message ?? String(error) }
+      return { success: true, provider: this.name, providerMessageId: result.data?.id ?? undefined }
+    } catch (error: unknown) {
+      return { success: false, provider: this.name, error: error instanceof Error ? error.message : String(error) }
     }
   }
 }
