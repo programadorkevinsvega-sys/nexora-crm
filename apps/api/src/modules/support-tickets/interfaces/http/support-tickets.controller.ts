@@ -19,6 +19,12 @@ function parseTicketStatus(value: string | undefined): TicketStatus | undefined 
   }
 }
 
+function parseRequiredTicketStatus(value: string): TicketStatus {
+  const status = parseTicketStatus(value)
+  if (status === undefined) throw new BadRequestException('Ticket status is required')
+  return status
+}
+
 function parseTicketPriority(value: string | undefined): TicketPriority | undefined {
   switch (value) {
     case undefined: return undefined
@@ -45,7 +51,7 @@ export class SupportTicketsController {
   @Post()
   async create(@Body() dto: CreateTicketDto, @TenantId() tenantId: string) {
     const result = await this.createHandler.execute(
-      new CreateTicketCommand(tenantId, dto.subject, dto.description, dto.contactId, dto.priority, dto.assignedUserId, dto.slaId),
+      new CreateTicketCommand(tenantId, dto.subject, dto.description, dto.contactId, parseTicketPriority(dto.priority), dto.assignedUserId, dto.slaId),
     )
     return result
   }
@@ -89,7 +95,7 @@ export class SupportTicketsController {
 
   @Put(':id/status')
   async updateStatus(@Param('id') id: string, @Body() dto: UpdateTicketStatusDto, @TenantId() tenantId: string) {
-    await this.updateStatusHandler.execute(new UpdateTicketStatusCommand(tenantId, id, dto.status))
+    await this.updateStatusHandler.execute(new UpdateTicketStatusCommand(tenantId, id, parseRequiredTicketStatus(dto.status)))
     return { id }
   }
 
