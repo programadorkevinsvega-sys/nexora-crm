@@ -6,6 +6,7 @@ import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { Modal } from "@/src/presentation/crm/components/ui/Modal"
 import { ApiKnowledgeBaseRepository } from "@/src/infrastructure/crm/repositories/knowledge-base/api-knowledge-base.repository"
 import type { KnowledgeBaseCategory } from "@crm/contracts"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 const ACCEPTED = ".pdf,.txt,.md,.csv,.doc,.docx,.png,.jpg,.jpeg,.webp"
 
@@ -57,8 +58,8 @@ export function KbFileUploadModal({ open, onClose, categories, onSuccess }: Prop
       setCategoryId(created.id)
       setNewCatName("")
       setShowNewCatInput(false)
-    } catch (err: any) {
-      setError(err?.message || "Error al crear la categoría")
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Error al crear la categoría"))
     } finally {
       setCreatingCat(false)
     }
@@ -91,14 +92,15 @@ export function KbFileUploadModal({ open, onClose, categories, onSuccess }: Prop
 
       const res = await fetch("/api/bff/kb/upload", { method: "POST", body: fd })
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        throw new Error(err?.message || "Error al subir el archivo")
+        const response: unknown = await res.json().catch(() => null)
+        throw new Error(getErrorMessage(response, "Error al subir el archivo"))
       }
       clearInterval(ticker)
       setProgress(100); setSuccess(true)
       setTimeout(() => { onSuccess(); handleClose() }, 1800)
-    } catch (err: any) {
+    } catch (err: unknown) {
       clearInterval(ticker)
+      setError(getErrorMessage(err, "Error al subir el archivo"))
       setError(err.message || "Error inesperado al subir.")
       setUploading(false); setProgress(0)
     }
