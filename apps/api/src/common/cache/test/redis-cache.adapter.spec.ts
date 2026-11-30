@@ -1,6 +1,5 @@
 import { RedisCacheAdapter } from '../redis-cache.adapter'
 import type { ICachePort } from '@crm/shared'
-import { ICachePort } from '@crm/shared'
 
 describe('RedisCacheAdapter', () => {
   let adapter: RedisCacheAdapter
