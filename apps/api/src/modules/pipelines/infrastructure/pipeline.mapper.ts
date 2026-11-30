@@ -137,6 +137,7 @@ export class PipelineMapper {
   static toDealResponse(deal: Deal) {
     return {
       id: deal.id,
+      tenantId: deal.tenantId,
       pipelineId: deal.pipelineId,
       stageId: deal.stageId,
       contactId: deal.contactId,
