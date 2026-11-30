@@ -40,7 +40,6 @@ class TestOutboxPublisherService extends OutboxPublisherService {
 describe('Outbox & NATS JetStream Relay Integration', () => {
   const pendingRows: Array<typeof outboxEvents.$inferSelect> = [{
     id: 'evt-1',
-    tenantId: 'tenant-1',
     aggregateType: 'Sample',
     aggregateId: 'agg-123',
     eventType: 'sample.created',
