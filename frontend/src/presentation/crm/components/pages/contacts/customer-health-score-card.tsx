@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { ApiHealthScoreRepository } from '@src/infrastructure/crm/repositories/health-score/api-health-score.repository'
 import type { CustomerHealthScore } from '@crm/contracts'
 import { Activity, RefreshCw, AlertTriangle, ShieldCheck, HeartPulse } from 'lucide-react'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 
 interface Props {
   contactId: string
@@ -26,8 +27,8 @@ export function CustomerHealthScoreCard({ contactId }: Props) {
     try {
       const updated = await ApiHealthScoreRepository.recalculateContactHealthScore(contactId)
       setData(updated)
-    } catch (err: any) {
-      alert(err.message || 'Error al recalcular salud de cliente')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al recalcular salud de cliente'))
     } finally {
       setRecalculating(false)
     }
