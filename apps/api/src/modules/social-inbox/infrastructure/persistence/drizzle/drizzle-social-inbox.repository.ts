@@ -154,7 +154,7 @@ export class DrizzleSocialInboxRepository implements SocialInboxRepository {
     }).onConflictDoNothing()
   }
 
-  private mapComment(row: any): SocialComment {
+  private mapComment(row: typeof socialComments.$inferSelect): SocialComment {
     return new SocialComment(
       row.id, row.tenantId, row.platform, row.postType, row.postId, row.postTitle ?? undefined,
       row.authorId, row.authorName, row.authorAvatarUrl ?? undefined, row.commentId,
@@ -164,7 +164,7 @@ export class DrizzleSocialInboxRepository implements SocialInboxRepository {
     )
   }
 
-  private mapRule(row: any): SocialAutoResponderRule {
+  private mapRule(row: typeof socialAutoResponderRules.$inferSelect): SocialAutoResponderRule {
     return new SocialAutoResponderRule(
       row.id, row.tenantId, row.name, row.platform, row.triggerKeywords ?? [],
       row.responseMode, row.staticReplies ?? [], row.aiPrompt ?? undefined,
