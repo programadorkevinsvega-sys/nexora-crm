@@ -6,6 +6,10 @@ import { UserInvitationRepository } from '../../domain/repositories/user-invitat
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+function isUniqueConstraintViolation(error: unknown): error is { code: '23505' } {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === '23505'
+}
+
 export class CreateInvitationCommand {
   constructor(
     readonly tenantId: string,
@@ -49,8 +53,8 @@ export class CreateInvitationHandler {
 
     try {
       await this.invitations.create(invitation)
-    } catch (error: any) {
-      if (error?.code === '23505') {
+    } catch (error: unknown) {
+      if (isUniqueConstraintViolation(error)) {
         throw new ConflictException('An active invitation already exists for this email in the tenant')
       }
       throw error
