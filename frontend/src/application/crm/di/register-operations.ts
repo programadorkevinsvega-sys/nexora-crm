@@ -3,7 +3,7 @@ import { DI_TOKENS } from "./tokens"
 
 import { ApiTicketRepository } from "@src/infrastructure/crm/repositories/tickets/api-ticket.repository"
 import { ApiTicketReplyRepository } from "@src/infrastructure/crm/repositories/tickets/api-ticket-reply.repository"
-import { ApiCampaignRepository } from "@src/infrastructure/crm/repositories/campaigns/api-campaign.repository"
+import { ApiCampaignRepository, ApiCampaignMemberRepository } from "@src/infrastructure/crm/repositories/campaigns/api-campaign.repository"
 import { ApiContractRepository } from "@src/infrastructure/crm/repositories/contracts/api-contract.repository"
 import { ApiQuoteRepository } from "@src/infrastructure/crm/repositories/contracts/api-quote.repository"
 import { ApiSalesTeamRepository } from "@src/infrastructure/crm/repositories/sales-teams/api-sales-team.repository"
@@ -133,6 +133,7 @@ export function registerOperationsDependencies() {
   const ticketRepo = ApiTicketRepository
   const replyRepo = ApiTicketReplyRepository
   const campaignRepo = ApiCampaignRepository
+  const campaignMemberRepo = ApiCampaignMemberRepository
   const contractRepo = ApiContractRepository
   const quoteRepo = ApiQuoteRepository
   const teamRepo = ApiSalesTeamRepository
@@ -165,8 +166,8 @@ export function registerOperationsDependencies() {
   container.register(DI_TOKENS.CreateCampaign, new CreateCampaignUseCase(campaignRepo))
   container.register(DI_TOKENS.UpdateCampaign, new UpdateCampaignUseCase(campaignRepo))
   container.register(DI_TOKENS.DeleteCampaign, new DeleteCampaignUseCase(campaignRepo))
-  container.register(DI_TOKENS.AddCampaignMember, new AddCampaignMemberUseCase(campaignRepo))
-  container.register(DI_TOKENS.ListCampaignMembers, new ListCampaignMembersUseCase(campaignRepo))
+  container.register(DI_TOKENS.AddCampaignMember, new AddCampaignMemberUseCase(campaignMemberRepo))
+  container.register(DI_TOKENS.ListCampaignMembers, new ListCampaignMembersUseCase(campaignMemberRepo))
 
   container.register(DI_TOKENS.ListContracts, new ListContractsUseCase(contractRepo))
   container.register(DI_TOKENS.GetContract, new GetContractUseCase(contractRepo))
