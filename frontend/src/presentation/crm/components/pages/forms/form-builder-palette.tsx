@@ -12,6 +12,18 @@ interface FormBuilderPaletteProps {
   onAddField: (field: FormField) => void
 }
 
+function parseFormFieldType(value: string): FormField["type"] {
+  switch (value) {
+    case "text":
+    case "textarea":
+    case "email":
+    case "phone":
+    case "number":
+    case "select": return value
+    default: return "text"
+  }
+}
+
 export function FormBuilderPalette({ onAddField }: FormBuilderPaletteProps) {
   const [showCustomCreator, setShowCustomCreator] = useState(false)
   const [customLabel, setCustomLabel] = useState("")
@@ -140,7 +152,7 @@ export function FormBuilderPalette({ onAddField }: FormBuilderPaletteProps) {
               <label className="block text-[11px] text-zinc-300 mb-1">Tipo de Campo</label>
               <select
                 value={customType}
-                onChange={(e) => setCustomType(e.target.value as any)}
+                onChange={(e) => setCustomType(parseFormFieldType(e.target.value))
                 className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-zinc-100 text-xs focus:border-cyan-500 focus:outline-none"
               >
                 <option value="text">Texto Corto</option>
