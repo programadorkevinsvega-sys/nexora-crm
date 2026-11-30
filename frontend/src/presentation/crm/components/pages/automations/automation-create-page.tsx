@@ -10,6 +10,7 @@ import { ApiAutomationRepository } from "@/src/infrastructure/crm/repositories/a
 import { WorkflowStepEditorCard, ACTION_TYPES } from "./automation-step-editor"
 import { WorkflowCanvas } from "./workflow-canvas"
 import type { WorkflowStep, StepType } from "@/src/domain/crm/automation/workflow.entity"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 const TRIGGER_OPTIONS = [
   { value: "crm.contact.created", label: "Contact Created (Nuevo Contacto)" },
@@ -136,8 +137,8 @@ export function AutomationCreatePage() {
       }
 
       router.push("/automations")
-    } catch (err: any) {
-      alert(`Error al guardar flujo: ${err?.message}`)
+    } catch (err: unknown) {
+      alert(`Error al guardar flujo: ${getErrorMessage(err, "Error desconocido")}`)
     } finally {
       setSaving(false)
     }
