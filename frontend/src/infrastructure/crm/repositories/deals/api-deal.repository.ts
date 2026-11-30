@@ -76,7 +76,7 @@ export const ApiDealRepository = {
     return toDomainDeal(response)
   },
   async update(id: string, data: DealUpdateInput): Promise<DomainDeal> {
-    const response = await api.put<DealResponse>(`/api/pipelines/deals/${id}`, {
+    await api.put<{ id: string }>(`/api/pipelines/deals/${id}`, {
       name: data.name,
       stageId: data.stageId,
       amount: data.value,
@@ -85,7 +85,7 @@ export const ApiDealRepository = {
       assignedUserId: data.ownerUserId,
       expectedCloseDate: data.closeDate,
     })
-    return toDomainDeal(response)
+    return this.getById(id)
   },
   async delete(id: string): Promise<void> {
     await api.delete(`/api/pipelines/deals/${id}`)
