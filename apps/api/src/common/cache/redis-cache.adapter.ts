@@ -21,17 +21,31 @@ export class RedisCacheAdapter implements OnModuleDestroy {
   private readonly lockTokens = new Map<string, string>()
 
   constructor(redisClient?: RedisClient) {
-    this.redis = redisClient ?? new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
+    if (redisClient) {
+      this.redis = redisClient
+      this.redisReady = true
+      return
+    }
+
+    const client = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
       maxRetriesPerRequest: 3,
       retryStrategy: (times) => Math.min(times * 100, 3000),
     })
-    this.redisReady = redisClient !== undefined
-    if (!redisClient) {
-      this.redis.on('ready', () => {
-        this.redisReady = true
-        this.logger.log('Redis cache connected')
-      })
+    this.redis = {
+      get: (key) => client.get(key),
+      setex: (key, seconds, value) => client.setex(key, seconds, value),
+      set: (key, value, ...args) => client.set(key, value, ...args),
+      del: (...keys) => client.del(...keys),
+      scan: (cursor, ...args) => client.scan(cursor, ...args),
+      quit: () => client.quit(),
+      eval: (script, numberOfKeys, ...args) => client.eval(script, numberOfKeys, ...args),
+      on: (event, listener) => client.on(event, listener),
     }
+    this.redisReady = false
+    this.redis.on('ready', () => {
+      this.redisReady = true
+      this.logger.log('Redis cache connected')
+    })
   }
 
   async get<T>(key: string): Promise<T | null> {
