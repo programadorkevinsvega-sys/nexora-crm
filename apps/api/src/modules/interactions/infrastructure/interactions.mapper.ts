@@ -122,6 +122,7 @@ export class TaskMapper {
   static toResponse(task: Task) {
     return {
       id: task.id,
+      tenantId: task.tenantId,
       contactId: task.contactId,
       companyId: task.companyId,
       dealId: task.dealId,
