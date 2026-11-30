@@ -6,7 +6,7 @@ import type { Campaign, CampaignCreateInput, CampaignUpdateInput } from "@/src/d
 import type { CampaignMember, CampaignMemberCreateInput } from "@/src/domain/crm/campaigns/campaign-member.entity"
 
 export const ApiCampaignRepository = {
-  async list(filters: CampaignFilters = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Campaign>> {
+  async list(filters: CampaignFilters = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Campaign>> {
     const params = { ...filters, cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
     return api.get<PaginatedResult<Campaign>>(`/api/campaigns${qs(params)}`)
   },
@@ -22,7 +22,7 @@ export const ApiCampaignRepository = {
   async delete(id: string): Promise<void> {
     return api.delete(`/api/campaigns/${id}`)
   },
-  async listMembers(campaignId: string, pagination?: { cursor?: string; limit?: number } | Pagination): Promise<PaginatedResult<CampaignMember>> {
+  async listMembers(campaignId: string, pagination?: Pagination | { cursor?: string; limit?: number } | Pagination): Promise<PaginatedResult<CampaignMember>> {
     const params = { cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
     return api.get<PaginatedResult<CampaignMember>>(`/api/campaigns/${campaignId}/members${qs(params)}`)
   },
