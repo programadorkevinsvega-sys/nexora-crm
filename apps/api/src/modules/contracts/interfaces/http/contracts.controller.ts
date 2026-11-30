@@ -1,5 +1,5 @@
 import { BadRequestException, Controller, Get, Post, Put, Body, Param, Query } from '@nestjs/common'
-import { ContractStatus } from '../../domain/entities/contract.entity'
+import type { ContractStatus } from '../../domain/entities/contract.entity'
 import { CreateQuoteHandler, SendQuoteHandler, AcceptQuoteHandler, RejectQuoteHandler } from '../../application/commands/quote.handlers'
 import { CreateContractHandler, UpdateContractHandler, RenewContractHandler, UpdateContractStatusHandler } from '../../application/commands/contract.handlers'
 import { GetQuoteHandler, ListQuotesHandler } from '../../application/queries/quote.handlers'
