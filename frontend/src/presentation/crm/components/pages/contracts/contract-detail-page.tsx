@@ -13,7 +13,6 @@ import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { ConfirmDialog } from "@/src/presentation/crm/components/common/ConfirmDialog"
 import { RenewContractAction } from "@/src/presentation/crm/components/modules/contracts/renew-contract-action"
 import { ErrorState } from "@/src/presentation/components/error-state"
-import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useContract, useDeleteContract } from "@src/application/crm/di/hooks"
 import { PaymentLinkModal } from "@src/presentation/crm/components/pages/payments/payment-link-modal"
 
