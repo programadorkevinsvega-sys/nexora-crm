@@ -11,7 +11,7 @@ export class FileMapper {
   static toDomain(r: typeof filesTable.$inferSelect): File {
     return new File(r.id, r.tenantId, r.originalName, r.mimeType, r.sizeBytes,
       r.storageKey, r.bucket, r.uploadedByUserId, r.entityType, r.entityId,
-      parseMetadata(r.metadataJson), r.checksumSha256, r.isPublic, r.createdAt, r.updatedAt, r.deletedAt)
+      parseMetadata(r.metadataJson), r.checksumSha256, r.isPublic ?? false, r.createdAt, r.updatedAt, r.deletedAt)
   }
   static toResponse(f: File) {
     return { id: f.id, tenantId: f.tenantId, originalName: f.originalName,
