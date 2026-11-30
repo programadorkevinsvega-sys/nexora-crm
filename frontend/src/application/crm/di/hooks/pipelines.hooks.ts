@@ -13,83 +13,49 @@ import type { DeletePipelineUseCase } from "../../pipelines/use-cases/delete-pip
 import type { CreateStageUseCase } from "../../pipelines/use-cases/create-stage.use-case"
 import type { ReorderStagesUseCase } from "../../pipelines/use-cases/reorder-stages.use-case"
 
-export function usePipelinesList(params?: Parameters<ListPipelinesUseCase['execute']>[0]) {
-  return useQuery({
-    queryKey: ["pipelines", "list", params],
-    queryFn: async () => {
-      const uc = container.resolve<ListPipelinesUseCase>(DI_TOKENS.ListPipelines)
-      return unwrap(await uc.execute(params))
-    },
-  })
+export function usePipelinesList(params?: Parameters<ListPipelinesUseCase["execute"]>[0]) {
+  return useQuery({ queryKey: ["pipelines", "list", params], queryFn: async () => unwrap(await container.resolve<ListPipelinesUseCase>(DI_TOKENS.ListPipelines).execute(params)) })
 }
-
 export function usePipelineBoard(pipelineId: string) {
-  return useQuery({
-    queryKey: ["pipelines", "board", pipelineId],
-    queryFn: async () => {
-      const uc = container.resolve<GetPipelineBoardUseCase>(DI_TOKENS.GetPipelineBoard)
-      return unwrap(await uc.execute(pipelineId))
-    },
-    enabled: !!pipelineId,
-  })
+  return useQuery({ queryKey: ["pipelines", "board", pipelineId], queryFn: async () => unwrap(await container.resolve<GetPipelineBoardUseCase>(DI_TOKENS.GetPipelineBoard).execute(pipelineId)), enabled: pipelineId.length > 0 })
 }
-
 export function useCreatePipeline() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (data: Parameters<CreatePipelineUseCase['execute']>[0]) => {
-      const uc = container.resolve<CreatePipelineUseCase>(DI_TOKENS.CreatePipeline)
-      return unwrap(await uc.execute(data))
-    },
+    mutationFn: async (data: Parameters<CreatePipelineUseCase["execute"]>[0]) => unwrap(await container.resolve<CreatePipelineUseCase>(DI_TOKENS.CreatePipeline).execute(data)),
     onSuccess: () => { useToastStore.getState().addToast("Pipeline created", "success"); qc.invalidateQueries({ queryKey: ["pipelines"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
 export function useUpdatePipeline() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Parameters<UpdatePipelineUseCase['execute']>[1] }) => {
-      const uc = container.resolve<UpdatePipelineUseCase>(DI_TOKENS.UpdatePipeline)
-      return unwrap(await uc.execute(id, data))
-    },
+    mutationFn: async ({ id, data }: { id: string; data: Parameters<UpdatePipelineUseCase["execute"]>[1] }) => unwrap(await container.resolve<UpdatePipelineUseCase>(DI_TOKENS.UpdatePipeline).execute(id, data)),
     onSuccess: () => { useToastStore.getState().addToast("Pipeline updated", "success"); qc.invalidateQueries({ queryKey: ["pipelines"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
 export function useDeletePipeline() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (id: string) => {
-      const uc = container.resolve<DeletePipelineUseCase>(DI_TOKENS.DeletePipeline)
-      return unwrap(await uc.execute(id))
-    },
+    mutationFn: async (id: string) => unwrap(await container.resolve<DeletePipelineUseCase>(DI_TOKENS.DeletePipeline).execute(id)),
     onSuccess: () => { useToastStore.getState().addToast("Pipeline deleted", "success"); qc.invalidateQueries({ queryKey: ["pipelines"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
 export function useCreateStage() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ pipelineId, data }: { pipelineId: string; data: Parameters<CreateStageUseCase['execute']>[1] }) => {
-      const uc = container.resolve<CreateStageUseCase>(DI_TOKENS.CreateStage)
-      return unwrap(await uc.execute(pipelineId, data))
-    },
+    mutationFn: async (data: Parameters<CreateStageUseCase["execute"]>[0]) => unwrap(await container.resolve<CreateStageUseCase>(DI_TOKENS.CreateStage).execute(data)),
     onSuccess: () => { useToastStore.getState().addToast("Stage created", "success"); qc.invalidateQueries({ queryKey: ["pipelines"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
 export function useReorderStages() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ pipelineId, stageIds }: { pipelineId: string; stageIds: Parameters<ReorderStagesUseCase['execute']>[1] }) => {
-      const uc = container.resolve<ReorderStagesUseCase>(DI_TOKENS.ReorderStages)
-      return unwrap(await uc.execute(pipelineId, stageIds))
-    },
+    mutationFn: async ({ pipelineId, stageIds }: { pipelineId: string; stageIds: Parameters<ReorderStagesUseCase["execute"]>[1] }) => unwrap(await container.resolve<ReorderStagesUseCase>(DI_TOKENS.ReorderStages).execute(pipelineId, stageIds)),
     onSuccess: () => { useToastStore.getState().addToast("Stages reordered", "success"); qc.invalidateQueries({ queryKey: ["pipelines"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
