@@ -32,6 +32,11 @@ function getItemDate(item: PersonalCrmItem): string | null {
   return null
 }
 
+function formatItemDate(item: PersonalCrmItem): string | null {
+  const date = getItemDate(item)
+  return date ? new Date(date).toLocaleDateString() : null
+}
+
 function getItemValue(item: PersonalCrmItem): number | null {
   return "estimatedValue" in item ? item.estimatedValue ?? null : null
 }
@@ -263,7 +268,7 @@ export function PersonalCrmPage() {
             <div className="p-3 bg-muted/40 rounded-lg space-y-2 text-xs">
               <p className="font-bold text-sm text-foreground">{getItemTitle(viewItem.data)}</p>
               {getItemDescription(viewItem.data) && <p className="text-muted-foreground whitespace-pre-wrap">{getItemDescription(viewItem.data)}</p>}
-              {getItemDate(viewItem.data) && <p className="font-mono text-muted-foreground">Fecha: {new Date(getItemDate(viewItem.data) as string).toLocaleDateString()}</p>}
+              {formatItemDate(viewItem.data) && <p className="font-mono text-muted-foreground">Fecha: {formatItemDate(viewItem.data)}</p>}
               {getItemValue(viewItem.data) !== null && <p className="font-mono text-emerald-600 font-bold">Valor: ${getItemValue(viewItem.data)}</p>}
             </div>
             <div className="flex justify-end pt-2"><Button onClick={() => setViewItem(null)}>Cerrar</Button></div>
