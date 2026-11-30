@@ -5,6 +5,13 @@ import { SocialInboxRepository } from '../../../domain/repositories/social-inbox
 import { SocialComment } from '../../../domain/entities/social-comment.entity'
 import { SocialAutoResponderRule } from '../../../domain/entities/social-rule.entity'
 
+function parseStringArray(value: unknown, field: string): string[] {
+  if (!Array.isArray(value) || !value.every((item): item is string => typeof item === 'string')) {
+    throw new TypeError(`Persisted ${field} must be an array of strings`)
+  }
+  return value
+}
+
 @Injectable()
 export class DrizzleSocialInboxRepository implements SocialInboxRepository {
   private get db() {
