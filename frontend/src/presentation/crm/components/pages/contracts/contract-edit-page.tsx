@@ -13,6 +13,17 @@ import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useContract, useUpdateContract } from "@src/application/crm/di/hooks"
 import type { ContractUpdateInput } from "@/src/domain/crm/contracts/contract.entity"
 
+function parseContractFormStatus(value: string): ContractUpdateInput["status"] {
+  switch (value) {
+    case "DRAFT": return "DRAFT"
+    case "ACTIVE": return "ACTIVE"
+    case "EXPIRED": return "EXPIRED"
+    case "CANCELLED": return "CANCELLED"
+    case "RENEWED": return "RENEWED"
+    default: return "DRAFT"
+  }
+}
+
 export function EditContractPage() {
   const params = useParams()
   const router = useRouter()
@@ -64,7 +75,7 @@ export function EditContractPage() {
 
         <div className="space-y-2">
           <label className="text-caption text-ash font-medium">Status</label>
-          <Select value={status} onChange={(e) => setStatus(e.target.value as any)}>
+          <Select value={status} onChange={(e) => setStatus(parseContractFormStatus(e.target.value))>
             <option value="DRAFT">Draft</option>
             <option value="ACTIVE">Active</option>
             <option value="EXPIRED">Expired</option>
