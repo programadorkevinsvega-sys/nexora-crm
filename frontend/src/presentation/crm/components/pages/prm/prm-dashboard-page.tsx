@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import type { PartnerTier, Partner, PartnerDealRegistration } from '@crm/contracts'
 import { ApiPrmRepository } from '@src/infrastructure/crm/repositories/prm/api-prm.repository'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 import { RegisterPartnerDealModal } from './register-partner-deal-modal'
 import { PartnerTiersGrid } from './partner-tiers-grid'
 import { Handshake, Plus, ShieldCheck, DollarSign, Award } from 'lucide-react'
@@ -42,8 +43,8 @@ export function PrmDashboardPage() {
     try {
       await ApiPrmRepository.approveDealRegistration(id)
       fetchData()
-    } catch (err: any) {
-      alert(err.message || 'Error al aprobar registro de deal')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al aprobar registro de deal'))
     }
   }
 
