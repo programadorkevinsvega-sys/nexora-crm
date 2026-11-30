@@ -7,6 +7,7 @@ import { Card } from "@/src/presentation/crm/components/ui/Card"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { Badge } from "@/src/presentation/crm/components/ui/Badge"
 import { api } from "@/src/infrastructure/crm/api/api-client"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 interface TiktokStatus {
   status: "CONNECTED" | "DISCONNECTED"
@@ -65,8 +66,8 @@ export function TiktokLeadsPage() {
       await api.post("/api/integrations/tiktok/webhook", payload)
       setSimulationLog(`¡Lead recibido con éxito! Creado contacto: ${payload.name} (${payload.phone_number})`)
       await fetchStatus()
-    } catch (err: any) {
-      setSimulationLog(`Error al simular: ${err.message}`)
+    } catch (err: unknown) {
+      setSimulationLog(`Error al simular: ${getErrorMessage(err, "Error desconocido")}`)
     } finally {
       setSimulating(false)
     }
