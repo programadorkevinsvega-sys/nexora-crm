@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { ContractRepository } from '../../domain/repositories/contract.repository'
-import { Contract, ContractStatus } from '../../domain/entities/contract.entity'
+import { Contract } from '../../domain/entities/contract.entity'
 import { CreateContractCommand, UpdateContractCommand, RenewContractCommand, UpdateContractStatusCommand } from './contract.commands'
 import { ContractCreatedEvent, ContractRenewedEvent, ContractStatusChangedEvent } from '../../domain/events/contract.events'
 import { OutboxService } from '../../../../common/outbox/outbox.service'
