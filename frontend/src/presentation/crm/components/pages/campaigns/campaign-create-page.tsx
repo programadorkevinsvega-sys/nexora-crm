@@ -11,6 +11,16 @@ import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useCreateCampaign } from "@src/application/crm/di/hooks"
 import type { CampaignCreateInput } from "@/src/domain/crm/campaigns/campaign.entity"
 
+function parseCampaignStatus(value: string): CampaignCreateInput["status"] {
+  switch (value) {
+    case "PLANNED": return "PLANNED"
+    case "ACTIVE": return "ACTIVE"
+    case "COMPLETED": return "COMPLETED"
+    case "CANCELLED": return "CANCELLED"
+    default: return "PLANNED"
+  }
+}
+
 export function CreateCampaignPage() {
   const router = useRouter()
   const { tenantId } = useAuth()
@@ -48,7 +58,7 @@ export function CreateCampaignPage() {
           </div>
           <div className="space-y-2">
             <label className="text-caption text-ash font-medium">Status</label>
-            <Select value={status} onChange={(e) => setStatus(e.target.value as any)}>
+            <Select value={status} onChange={(e) => setStatus(parseCampaignStatus(e.target.value))>
               <option value="PLANNED">Planned</option>
               <option value="ACTIVE">Active</option>
               <option value="COMPLETED">Completed</option>
