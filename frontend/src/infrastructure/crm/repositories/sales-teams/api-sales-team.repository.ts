@@ -28,6 +28,10 @@ export const ApiSalesTeamRepository = {
   async createQuota(teamId: string, data: SalesQuotaCreateInput): Promise<SalesQuota> {
     return api.post<SalesQuota>(`/api/sales-teams/${teamId}/quotas`, data)
   },
+  async listMembers(teamId: string): Promise<string[]> {
+    const members = await api.get<Array<{ userId: string }>>(`/api/sales-teams/${teamId}/members`)
+    return members.map((member) => member.userId)
+  },
   async addMember(teamId: string, userId: string): Promise<void> {
     return api.post(`/api/sales-teams/${teamId}/members`, { userId })
   },
