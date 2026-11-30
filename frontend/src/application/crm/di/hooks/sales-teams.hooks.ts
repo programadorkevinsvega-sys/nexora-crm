@@ -15,6 +15,7 @@ import type { AddTeamMemberUseCase } from "../../sales-teams/use-cases/add-team-
 import type { RemoveTeamMemberUseCase } from "../../sales-teams/use-cases/remove-team-member.use-case"
 import type { ListTeamQuotasUseCase } from "../../sales-teams/queries/list-team-quotas.use-case"
 import type { CreateTeamQuotaUseCase } from "../../sales-teams/use-cases/create-team-quota.use-case"
+import type { SalesQuotaCreateInput } from "@/src/domain/crm/sales-teams/sales-quota.entity"
 
 export function useSalesTeamsList(params?: Parameters<ListSalesTeamsUseCase['execute']>[0]) {
   return useQuery({
@@ -122,7 +123,7 @@ export function useTeamQuotasList(teamId: string) {
 export function useCreateTeamQuota() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ teamId, data }: { teamId: string; data: unknown }) => {
+    mutationFn: async ({ teamId, data }: { teamId: string; data: SalesQuotaCreateInput }) => {
       const uc = container.resolve<CreateTeamQuotaUseCase>(DI_TOKENS.CreateTeamQuota)
       return unwrap(await uc.execute(teamId, data))
     },
