@@ -2,6 +2,7 @@ export type WorkflowStatus = 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'ARCHIVED'
 export type WorkflowExecutionStatus = 'RUNNING' | 'WAITING_DELAY' | 'COMPLETED' | 'CANCELLED' | 'FAILED'
 export type WorkflowStepStatus = 'PENDING' | 'EXECUTING' | 'SUCCESS' | 'FAILED' | 'SKIPPED'
 export type StepType = 'ACTION' | 'DELAY' | 'CONDITION' | 'BRANCH' | 'WEBHOOK'
+export type ConditionOperator = 'EQUALS' | 'NOT_EQUALS' | 'GREATER_THAN' | 'LESS_THAN' | 'CONTAINS' | 'IN' | 'IS_EMPTY'
 
 export interface WorkflowStep {
   id: string
@@ -12,7 +13,7 @@ export interface WorkflowStep {
   duration?: string
   condition?: {
     field: string
-    operator: 'EQUALS' | 'NOT_EQUALS' | 'GREATER_THAN' | 'LESS_THAN' | 'CONTAINS' | 'IN' | 'IS_EMPTY'
+    operator: ConditionOperator
     value: unknown
   }
   nextStepId?: string
