@@ -13,7 +13,7 @@ export class DrizzlePipelineRepository extends PipelineRepository {
 
   async findById(tenantId: string, id: string): Promise<Pipeline | null> {
     const row = await this.db.query.pipelines.findFirst({
-      where: and(eq(pipelinesTable.tenantId, tenantId)!, eq(pipelinesTable.id, id)) as any,
+      where: and(eq(pipelinesTable.tenantId, tenantId), eq(pipelinesTable.id, id)),
     })
     return row ? PipelineMapper.toDomain(row) : null
   }
