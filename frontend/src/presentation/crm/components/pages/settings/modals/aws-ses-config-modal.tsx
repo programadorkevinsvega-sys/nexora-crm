@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { Mail, X, Check, Eye, EyeOff, Cloud } from "lucide-react"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { ApiIntegrationsRepository } from "@/src/infrastructure/crm/repositories/integrations/api-integrations.repository"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 interface AwsSesConfigModalProps {
   open: boolean
@@ -41,8 +42,8 @@ export function AwsSesConfigModal({ open, onClose, onSuccess }: AwsSesConfigModa
       })
       onSuccess()
       onClose()
-    } catch (err: any) {
-      setError(err?.message || "Error al guardar")
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Error al guardar"))
     } finally {
       setSaving(false)
     }
