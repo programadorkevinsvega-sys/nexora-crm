@@ -33,6 +33,26 @@ const contactSchema = z.object({
 
 type ContactFormData = z.infer<typeof contactSchema>
 
+function toPreferredLanguage(value: string | null): ContactFormData["preferredLanguage"] {
+  switch (value) {
+    case "ES": return "ES"
+    case "EN": return "EN"
+    case "PT": return "PT"
+    default: return "ES"
+  }
+}
+
+function toLeadStatus(value: string): ContactFormData["leadStatus"] {
+  switch (value) {
+    case "NEW": return "NEW"
+    case "CONTACTED": return "CONTACTED"
+    case "QUALIFIED": return "QUALIFIED"
+    case "CUSTOMER": return "CUSTOMER"
+    case "CHURNED": return "CHURNED"
+    default: return "NEW"
+  }
+}
+
 export function EditContactPage() {
   const params = useParams()
   const router = useRouter()
@@ -57,8 +77,8 @@ export function EditContactPage() {
       setValue("linkedinUrl", contact.linkedinUrl ?? "")
       setValue("jobTitle", contact.jobTitle ?? "")
       setValue("timezone", contact.timezone ?? "America/Bogota")
-      setValue("preferredLanguage", (contact.preferredLanguage as any) ?? "ES")
-      setValue("leadStatus", (contact.leadStatus as any) ?? "NEW")
+      setValue("preferredLanguage", toPreferredLanguage(contact.preferredLanguage))
+      setValue("leadStatus", toLeadStatus(contact.leadStatus))
       setValue("leadScore", contact.leadScore ?? 50)
       setValue("leadSource", contact.leadSource ?? "")
       setValue("city", contact.city ?? "")
