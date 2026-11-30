@@ -1,5 +1,6 @@
 import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import type { Pagination } from "@/src/domain/crm/common/value-objects/Pagination"
 
 export interface AffiliateProgram {
   id: string
@@ -103,7 +104,7 @@ export interface PayoutCreateInput {
 }
 
 export const ApiAffiliateRepository = {
-  async list(filters: { programId?: string; status?: string; tenantId?: string; cursor?: string; limit?: number } = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Affiliate>> {
+  async list(filters: { programId?: string; status?: string; tenantId?: string; cursor?: string; limit?: number } = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Affiliate>> {
     const params = { programId: filters.programId, status: filters.status, cursor: pagination?.cursor ?? filters.cursor, limit: pagination?.limit ?? filters.limit ?? 20 }
     return api.get<PaginatedResult<Affiliate>>(`/api/affiliates${qs(params)}`)
   },
@@ -133,7 +134,7 @@ export const ApiAffiliateRepository = {
     throw new Error('Affiliate deletion is not implemented by the current API')
   },
 
-  async listPrograms(filters: { isActive?: boolean; tenantId?: string; search?: string; cursor?: string; limit?: number } = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<AffiliateProgram>> {
+  async listPrograms(filters: { isActive?: boolean; tenantId?: string; search?: string; cursor?: string; limit?: number } = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<AffiliateProgram>> {
     const params = { search: filters.search, isActive: filters.isActive, cursor: pagination?.cursor ?? filters.cursor, limit: pagination?.limit ?? filters.limit ?? 20 }
     return api.get<PaginatedResult<AffiliateProgram>>(`/api/affiliates/programs${qs(params)}`)
   },
@@ -164,7 +165,7 @@ export const ApiAffiliateRepository = {
     throw new Error(`Affiliate program deletion is not implemented by the current API (id: ${id})`)
   },
 
-  async listAffiliates(filters: { programId?: string; status?: string; tenantId?: string; cursor?: string; limit?: number } = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Affiliate>> {
+  async listAffiliates(filters: { programId?: string; status?: string; tenantId?: string; cursor?: string; limit?: number } = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Affiliate>> {
     return this.list(filters, pagination)
   },
 
@@ -176,19 +177,19 @@ export const ApiAffiliateRepository = {
     return this.create(data)
   },
 
-  async listCommissions(affiliateId: string, filters: { status?: string; cursor?: string; limit?: number } = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Commission>> {
+  async listCommissions(affiliateId: string, filters: { status?: string; cursor?: string; limit?: number } = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Commission>> {
     const params = { status: filters.status, cursor: pagination?.cursor ?? filters.cursor, limit: pagination?.limit ?? filters.limit ?? 20 }
     return api.get<PaginatedResult<Commission>>(`/api/affiliates/${affiliateId}/commissions${qs(params)}`)
   },
 
-  async listPayouts(affiliateId: string, filters: { status?: string; cursor?: string; limit?: number } = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Payout>> {
+  async listPayouts(affiliateId: string, filters: { status?: string; cursor?: string; limit?: number } = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Payout>> {
     const params = { status: filters.status, cursor: pagination?.cursor ?? filters.cursor, limit: pagination?.limit ?? filters.limit ?? 20 }
     return api.get<PaginatedResult<Payout>>(`/api/affiliates/${affiliateId}/payouts${qs(params)}`)
   },
 }
 
 export const ApiAffiliateProgramRepository = {
-  async list(filters: { isActive?: boolean; tenantId?: string; search?: string; cursor?: string; limit?: number } = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<AffiliateProgram>> {
+  async list(filters: { isActive?: boolean; tenantId?: string; search?: string; cursor?: string; limit?: number } = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<AffiliateProgram>> {
     return ApiAffiliateRepository.listPrograms(filters, pagination)
   },
   async getById(id: string): Promise<AffiliateProgram> {
@@ -206,7 +207,7 @@ export const ApiAffiliateProgramRepository = {
 }
 
 export const ApiCommissionRepository = {
-  async listByAffiliateId(affiliateId: string, filters: { status?: string; cursor?: string; limit?: number } = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Commission>> {
+  async listByAffiliateId(affiliateId: string, filters: { status?: string; cursor?: string; limit?: number } = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Commission>> {
     return ApiAffiliateRepository.listCommissions(affiliateId, filters, pagination)
   },
   async create(data: CommissionCreateInput): Promise<Commission> {
@@ -216,7 +217,7 @@ export const ApiCommissionRepository = {
 }
 
 export const ApiPayoutRepository = {
-  async listByAffiliateId(affiliateId: string, filters: { status?: string; cursor?: string; limit?: number } = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Payout>> {
+  async listByAffiliateId(affiliateId: string, filters: { status?: string; cursor?: string; limit?: number } = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Payout>> {
     return ApiAffiliateRepository.listPayouts(affiliateId, filters, pagination)
   },
   async create(data: PayoutCreateInput): Promise<Payout> {
