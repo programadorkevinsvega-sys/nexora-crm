@@ -43,7 +43,7 @@ function renderBlock(block: EmailBlock): string {
     case 'text':
       return `<div style="${styleString}; line-height: 1.6; margin-bottom: 16px;">${block.content || ''}</div>`
     case 'image':
-      return `<div style="text-align: ${(block.style?.textAlign as any) || 'center'}; margin-bottom: 16px;"><img src="${block.url || ''}" alt="${block.altText || ''}" style="${styleString}; max-width: 100%; height: auto; border-radius: 8px;" /></div>`
+      return `<div style="text-align: ${(block.style?.textAlign === 'left' || block.style?.textAlign === 'right' || block.style?.textAlign === 'center' || block.style?.textAlign === 'justify' ? block.style.textAlign : 'center')}; margin-bottom: 16px;"><img src="${block.url || ''}" alt="${block.altText || ''}" style="${styleString}; max-width: 100%; height: auto; border-radius: 8px;" /></div>`
     case 'button':
       return `<div style="text-align: ${(block.style?.textAlign as any) || 'center'}; margin: 24px 0;">
         <a href="${block.url || '#'}" style="${styleString}; display: inline-block; padding: 12px 28px; font-weight: bold; border-radius: 8px; text-decoration: none;">
