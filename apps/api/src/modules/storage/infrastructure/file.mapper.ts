@@ -2,7 +2,7 @@ import { File } from '../domain/entities/file.entity'
 import { files as filesTable } from '@crm/database'
 
 function parseMetadata(value: unknown): Record<string, unknown> | null {
-  if (value === null) return null
+  if (value === null || value === undefined) return null
   if (typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Persisted file metadata must be an object')
   return Object.fromEntries(Object.entries(value))
 }
