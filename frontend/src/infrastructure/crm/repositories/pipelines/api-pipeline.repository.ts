@@ -1,5 +1,7 @@
 import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import type { PipelineBoard } from "@/src/domain/crm/pipelines/pipeline.entity"
+import { Stage, type StageCreateInput } from "@/src/domain/crm/pipelines/stage.entity"
 
 export interface PipelineStage {
   id: string
@@ -74,13 +76,18 @@ export const ApiPipelineRepository = {
   async delete(id: string): Promise<void> {
     return api.delete(`/api/pipelines/${id}`)
   },
-  async getBoard(id: string): Promise<Pipeline> {
-    return api.get<Pipeline>(`/api/pipelines/${id}`)
+  async getBoard(id: string): Promise<PipelineBoard> {
+    return api.get<PipelineBoard>(`/api/pipelines/${id}`)
   },
-  async createStage(pipelineId: string, data: { name: string; order?: number; color?: string | null; probability?: number | null }): Promise<PipelineStage> {
-    return api.post<PipelineStage>(`/api/pipelines/${pipelineId}/stages`, data)
+  async createStage(pipelineId: string, data: Omit<StageCreateInput, "pipelineId">): Promise<Stage> {
+    const response = await api.post<PipelineStage & { createdAt: string; updatedAt: string }>(`/api/pipelines/${pipelineId}/stages`, {
+      name: data.name,
+      displayOrder: data.order,
+      probabilityPercent: data.probability,
+    })
+    return Stage.create({ pipelineId, name: response.name, order: response.order, color: data.color ?? null, probability: response.probabilityPercent }, response.id, response.createdAt, response.updatedAt)
   },
-  async reorderStages(pipelineId: string, stageIds: string[]): Promise<PipelineStage[]> {
-    return api.put<PipelineStage[]>(`/api/pipelines/${pipelineId}/stages/reorder`, { stageIds })
+  async reorderStages(pipelineId: string, stageIds: string[]): Promise<void> {
+    await api.put<{ id: string }>(`/api/pipelines/${pipelineId}/stages/reorder`, { stageIds })
   },
 }
