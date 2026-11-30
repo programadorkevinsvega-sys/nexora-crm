@@ -1,11 +1,12 @@
 import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import type { Pagination } from "@/src/domain/crm/common/value-objects/Pagination"
 import type { SalesTeamFilters } from "@/src/domain/crm/sales-teams/sales-team.repository"
 import type { SalesTeam, SalesTeamCreateInput, SalesTeamUpdateInput } from "@/src/domain/crm/sales-teams/sales-team.entity"
 import type { SalesQuota, SalesQuotaCreateInput } from "@/src/domain/crm/sales-teams/sales-quota.entity"
 
 export const ApiSalesTeamRepository = {
-  async list(filters: SalesTeamFilters = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<SalesTeam>> {
+  async list(filters: SalesTeamFilters = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<SalesTeam>> {
     const params = { ...filters, cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
     return api.get<PaginatedResult<SalesTeam>>(`/api/sales-teams${qs(params)}`)
   },
@@ -21,7 +22,7 @@ export const ApiSalesTeamRepository = {
   async delete(id: string): Promise<void> {
     return api.delete(`/api/sales-teams/${id}`)
   },
-  async listQuotas(teamId: string, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<SalesQuota>> {
+  async listQuotas(teamId: string, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<SalesQuota>> {
     const params = { cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
     return api.get<PaginatedResult<SalesQuota>>(`/api/sales-teams/${teamId}/quotas${qs(params)}`)
   },
