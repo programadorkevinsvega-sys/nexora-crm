@@ -34,11 +34,15 @@ export class RedisCacheAdapter implements OnModuleDestroy {
     this.redis = {
       get: (key) => client.get(key),
       setex: (key, seconds, value) => client.setex(key, seconds, value),
-      set: (key, value, ...args) => client.set(key, value, ...args),
+      set: (key, value, ...args) => client.set(key, value, ...args.map(String)),
       del: (...keys) => client.del(...keys),
-      scan: (cursor, ...args) => client.scan(cursor, ...args),
+      scan: (cursor, ...args) => client.scan(cursor, ...args.map(String)),
       quit: () => client.quit(),
-      eval: (script, numberOfKeys, ...args) => client.eval(script, numberOfKeys, ...args),
+      eval: async (script, numberOfKeys, ...args) => {
+        const result: unknown = await client.eval(script, numberOfKeys, ...args)
+        if (typeof result !== 'number') throw new TypeError('Redis lock release script returned a non-numeric result')
+        return result
+      },
       on: (event, listener) => client.on(event, listener),
     }
     this.redisReady = false
