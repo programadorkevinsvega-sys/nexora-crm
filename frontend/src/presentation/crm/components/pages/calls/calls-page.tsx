@@ -20,17 +20,14 @@ import { useCall } from "@/src/application/crm/context/call-context"
 
 const callSchema = z.object({
   callType: z.enum(["INBOUND", "OUTBOUND", "MEETING"]),
-  phoneNumber: z.string().optional().or(z.literal("")),
   happenedAt: z.string().min(1, "Date is required"),
   summary: z.string().max(2000).optional(),
-  aiSummary: z.string().optional(),
-  sentiment: z.enum(["POSITIVE", "NEUTRAL", "NEGATIVE"]).default("NEUTRAL"),
 })
 
 type CallFormData = z.infer<typeof callSchema>
 
 export function CallsListPage() {
-  const { tenantId } = useAuth()
+  const { tenantId, userId } = useAuth()
   const [showCreate, setShowCreate] = useState(false)
   const [showDialer, setShowDialer] = useState(false)
   const [dialNumber, setDialNumber] = useState("")
@@ -44,10 +41,10 @@ export function CallsListPage() {
     CallFormData
   >({
     resolver: zodResolver(callSchema),
-    defaultValues: { callType: "OUTBOUND", happenedAt: new Date().toISOString().slice(0, 10), sentiment: "NEUTRAL" },
+    defaultValues: { callType: "OUTBOUND", happenedAt: new Date().toISOString().slice(0, 10) },
   })
 
-  const { data, isLoading, isError, error } = useCallsList({ tenantId: tenantId! })
+  const { data, isLoading, isError, error } = useCallsList({ tenantId: tenantId ?? undefined })
   const { mutate: createCall, isPending: isCreating } = useCreateCall()
 
   const callTypeIcons: Record<string, React.ReactNode> = {
@@ -91,7 +88,7 @@ export function CallsListPage() {
         <Skeleton className="h-64" />
       ) : data && data.data.length > 0 ? (
         <div className="space-y-3">
-          {data.data.map((call: any) => (
+          {data.data.map((call) => (
             <Card key={call.id} className="p-4 flex items-start gap-4 bg-card border border-border">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted mt-1">
                 {callTypeIcons[call.callType] ?? <Phone className="h-4 w-4 text-muted-foreground" />}
@@ -99,24 +96,9 @@ export function CallsListPage() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <Badge variant="default" size="sm">{call.callType}</Badge>
-                  <span className="text-xs text-muted-foreground font-mono">{call.phoneNumber || "PBX Central"}</span>
                   <span className="text-xs text-muted-foreground">• {new Date(call.happenedAt).toLocaleDateString()}</span>
-                  {call.sentiment && (
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                      call.sentiment === "POSITIVE" ? "bg-emerald-500/10 text-emerald-400" :
-                      call.sentiment === "NEGATIVE" ? "bg-rose-500/10 text-rose-400" : "bg-slate-800 text-slate-400"
-                    }`}>
-                      {call.sentiment}
-                    </span>
-                  )}
                 </div>
                 {call.summary && <p className="text-sm text-foreground">{call.summary}</p>}
-                {call.aiSummary && (
-                  <div className="mt-2 p-2.5 rounded-lg bg-cyan-950/20 border border-cyan-800/30 flex items-start gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-cyan-400 shrink-0 mt-0.5" />
-                    <p className="text-xs text-cyan-300"><span className="font-semibold text-cyan-200">Resumen IA: </span>{call.aiSummary}</p>
-                  </div>
-                )}
               </div>
             </Card>
           ))}
@@ -139,22 +121,28 @@ export function CallsListPage() {
 
       {/* Manual Call Modal */}
       <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Registrar Llamada Manual">
-        <form onSubmit={handleSubmit((d) => createCall({ tenantId: tenantId!, ...d, happenedAt: new Date(d.happenedAt) } as any, { onSuccess: () => { setShowCreate(false); reset() } }))} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <FormSelect label="Tipo de Llamada" registration={register("callType")} options={[{ label: "Saliente (Outbound)", value: "OUTBOUND" }, { label: "Entrante (Inbound)", value: "INBOUND" }, { label: "Videollamada", value: "MEETING" }]} />
-            <FormInput label="Número Telefónico" registration={register("phoneNumber")} error={errors.phoneNumber} placeholder="+57 300 1234567" />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <FormInput label="Fecha y Hora *" type="date" registration={register("happenedAt")} error={errors.happenedAt} required />
-            <FormSelect label="Sentimiento" registration={register("sentiment")} options={[{ label: "Positivo", value: "POSITIVE" }, { label: "Neutral", value: "NEUTRAL" }, { label: "Negativo", value: "NEGATIVE" }]} />
-          </div>
+        <form onSubmit={handleSubmit((data) => {
+          if (!tenantId || !userId) return
+          createCall({
+            tenantId,
+            authorUserId: userId,
+            callType: data.callType,
+            happenedAt: new Date(data.happenedAt).toISOString(),
+            contactId: null,
+            durationSeconds: null,
+            summary: data.summary || null,
+          }, { onSuccess: () => { setShowCreate(false); reset() } })
+        })} className="space-y-4">
+          <FormSelect label="Tipo de Llamada" registration={register("callType")} options={[{ label: "Saliente (Outbound)", value: "OUTBOUND" }, { label: "Entrante (Inbound)", value: "INBOUND" }, { label: "Videollamada", value: "MEETING" }]} />
+          <FormInput label="Fecha y Hora *" type="date" registration={register("happenedAt")} error={errors.happenedAt} required />
           <FormInput label="Resumen / Minuta" registration={register("summary")} error={errors.summary} placeholder="Detalles clave de la conversación..." />
-          <FormInput label="Resumen de IA (Opcional)" registration={register("aiSummary")} error={errors.aiSummary} placeholder="Puntos acordados según transcripción..." />
           <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <Button variant="ghost" type="button" onClick={() => setShowCreate(false)}>Cancelar</Button>
-            <Button type="submit" disabled={isCreating} className="bg-cyan-600 hover:bg-cyan-500 text-white">{isCreating ? "Guardando..." : "Guardar Registro"}</Button>
+            <Button type="submit" disabled={isCreating || !tenantId || !userId} className="bg-cyan-600 hover:bg-cyan-500 text-white">
+              {isCreating ? "Guardando..." : "Guardar Llamada"}
+            </Button>
           </div>
-        </form>
+        </form> </form>
       </Modal>
     </div>
   )
