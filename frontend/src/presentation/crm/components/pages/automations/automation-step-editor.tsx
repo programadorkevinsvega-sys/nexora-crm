@@ -251,7 +251,7 @@ export function WorkflowStepEditorCard({
               <select
                 className="w-full px-2 py-1.5 border rounded-md text-xs bg-background font-medium"
                 value={step.condition?.operator || "GREATER_THAN"}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   onChange({
                     ...step,
                     condition: {
