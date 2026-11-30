@@ -1,10 +1,11 @@
 import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import type { Pagination } from "@/src/domain/crm/common/value-objects/Pagination"
 import type { TicketFilters } from "@/src/domain/crm/support-tickets/ticket.repository"
 import type { Ticket, TicketCreateInput, TicketUpdateInput } from "@/src/domain/crm/support-tickets/ticket.entity"
 
 export const ApiTicketRepository = {
-  async list(filters: TicketFilters = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Ticket>> {
+  async list(filters: TicketFilters = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Ticket>> {
     const params = { ...filters, cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
     return api.get<PaginatedResult<Ticket>>(`/api/tickets${qs(params)}`)
   },
