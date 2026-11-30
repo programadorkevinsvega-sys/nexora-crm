@@ -14,11 +14,11 @@ export const ApiTicketReplyRepository = {
   },
   async listByTicketId(ticketId: string, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<TicketReply>> {
     const params = { cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
-    const response = await api.get<TicketRepliesResponse | TicketReply[]>(`/api/tickets/${ticketId}/replies${qs(params)}`)
+    const response = await api.get<TicketRepliesResponse | TicketReply[]>(`/api/support-tickets/${ticketId}/replies${qs(params)}`)
     if (Array.isArray(response)) return { data: response, nextCursor: null }
     return { data: response.data, nextCursor: response.nextCursor }
   },
   async create(data: TicketReplyCreateInput): Promise<TicketReply> {
-    return api.post<TicketReply>(`/api/tickets/${data.ticketId}/replies`, data)
+    return api.post<TicketReply>(`/api/support-tickets/${data.ticketId}/replies`, { authorType: data.authorType, authorId: data.authorId, message: data.message, isInternalNote: data.isInternalNote })
   },
 }
