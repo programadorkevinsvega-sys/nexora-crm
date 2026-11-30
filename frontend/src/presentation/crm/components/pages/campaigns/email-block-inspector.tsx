@@ -25,7 +25,7 @@ export function EmailBlockInspector({ block, onUpdate, onDelete, onDuplicate }: 
     onUpdate({ ...block, content })
   }
 
-  const handleStyleChange = (key: string, value: any) => {
+  const handleStyleChange = (key: string, value: string | number) => {
     onUpdate({
       ...block,
       style: { ...(block.style || {}), [key]: value },
