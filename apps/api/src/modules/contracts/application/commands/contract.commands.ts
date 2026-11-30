@@ -36,6 +36,6 @@ export class UpdateContractStatusCommand {
   constructor(
     readonly tenantId: string,
     readonly id: string,
-    readonly status: string,
+    readonly status: ContractStatus,
   ) {}
 }
