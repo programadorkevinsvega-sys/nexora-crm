@@ -2,6 +2,7 @@ import type { Repository } from "../common/repositories/repository.interface"
 import type { Tag, TagCreateInput, TagUpdateInput } from "./tag.entity"
 
 export interface TagFilters {
+  tenantId?: string
   search?: string
 }
 
