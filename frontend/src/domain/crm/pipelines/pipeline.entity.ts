@@ -55,28 +55,31 @@ export interface PipelineUpdateInput {
 }
 
 export interface PipelineBoard {
-  pipeline: {
-    id: string
-    name: string
-  }
+  id: string
+  name: string
+  createdAt: string
   stages: Array<{
     id: string
+    pipelineId: string
     name: string
-    probabilityPercent: number | null
+    probabilityPercent: number
     displayOrder: number
-    deals: Deal[]
+    createdAt: string
+    deals: PipelineBoardDeal[]
   }>
 }
 
-interface Deal {
+export interface PipelineBoardDeal {
   id: string
-  name: string
-  value: number | null
-  currency: string | null
-  probability: number | null
-  status: string
+  pipelineId: string
+  stageId: string
   contactId: string | null
   companyId: string | null
-  ownerUserId: string | null
-  closeDate: string | null
+  name: string
+  amount: number
+  expectedCloseDate: string | null
+  status: string
+  assignedUserId: string | null
+  createdAt: string
+  updatedAt: string
 }
