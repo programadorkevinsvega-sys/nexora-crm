@@ -35,6 +35,23 @@ export function CreateCampaignPage() {
 
   const { mutate: createCampaign, isPending: isCreating } = useCreateCampaign()
 
+  const handleCreate = () => {
+    if (!tenantId || !name.trim()) return
+    createCampaign(
+      {
+        tenantId,
+        name: name.trim(),
+        type: type || null,
+        status,
+        startDate: startDate || null,
+        endDate: endDate || null,
+        budgetedCost: budgetedCost ? Number(budgetedCost) : null,
+        expectedRevenue: expectedRevenue ? Number(expectedRevenue) : null,
+      },
+      { onSuccess: () => router.push("/campaigns") },
+    )
+  }
+
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <PageHeader
@@ -91,10 +108,7 @@ export function CreateCampaignPage() {
 
         <div className="flex justify-end gap-3 pt-4">
           <Button variant="ghost" onClick={() => router.back()}>Cancel</Button>
-          <Button onClick={() => createCampaign(
-              { tenantId: tenantId!, name, type: type || null, status, startDate: startDate || null, endDate: endDate || null, budgetedCost: budgetedCost ? Number(budgetedCost) : null, expectedRevenue: expectedRevenue ? Number(expectedRevenue) : null },
-              { onSuccess: () => router.push("/campaigns") }
-            )} disabled={!name || isCreating}>
+          <Button onClick={handleCreate} disabled={!tenantId || !name.trim() || isCreating}>
             {isCreating ? "Creating..." : "Create Campaign"}
           </Button>
         </div>
