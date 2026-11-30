@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Plus, Phone, PhoneIncoming, PhoneOutgoing, Video, PhoneCall, Sparkles } from "lucide-react"
+import { Plus, Phone, PhoneIncoming, PhoneOutgoing, Video, PhoneCall } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
