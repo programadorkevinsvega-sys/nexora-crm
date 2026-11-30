@@ -54,6 +54,7 @@ export class PipelineMapper {
   static toResponse(pipeline: Pipeline) {
     return {
       id: pipeline.id,
+      tenantId: pipeline.tenantId,
       name: pipeline.name,
       createdAt: pipeline.createdAt.toISOString(),
     }
