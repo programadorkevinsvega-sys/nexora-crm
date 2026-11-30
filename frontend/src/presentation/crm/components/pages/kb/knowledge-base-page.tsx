@@ -21,6 +21,7 @@ import { Badge } from "@/src/presentation/crm/components/ui/Badge"
 import { Modal } from "@/src/presentation/crm/components/ui/Modal"
 import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { ApiKnowledgeBaseRepository } from "@/src/infrastructure/crm/repositories/knowledge-base/api-knowledge-base.repository"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 import { KbFileUploadModal } from "./kb-file-upload-modal"
 import type { KnowledgeBaseCategory, KnowledgeBaseArticle } from "@crm/contracts"
 
@@ -106,8 +107,8 @@ export function KnowledgeBasePage() {
       setSummary("")
       setContentMarkdown("")
       fetchData()
-    } catch (err: any) {
-      alert(`Error al crear artículo: ${err?.message}`)
+    } catch (err: unknown) {
+      alert(`Error al crear artículo: ${getErrorMessage(err, "Error desconocido")}`)
     } finally {
       setSaving(false)
     }
@@ -126,8 +127,8 @@ export function KnowledgeBasePage() {
       setNewCatName("")
       setNewCatDescription("")
       fetchData()
-    } catch (err: any) {
-      alert(`Error al crear categoría: ${err?.message || err}`)
+    } catch (err: unknown) {
+      alert(`Error al crear categoría: ${getErrorMessage(err, "Error desconocido")}`)
     } finally {
       setSavingCategory(false)
     }
