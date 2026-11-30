@@ -2,6 +2,7 @@ import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
 import type { Pagination } from "@/src/domain/crm/common/value-objects/Pagination"
 import { Deal as DomainDeal, type DealProps, type DealCreateInput, type DealUpdateInput } from "@/src/domain/crm/deals/deal.entity"
+import type { DealFilters } from "@/src/domain/crm/deals/deal.repository"
 
 interface DealResponse {
   id: string
@@ -20,14 +21,7 @@ interface DealResponse {
 }
 
 export type Deal = DomainDeal
-export type DealFilters = {
-  pipelineId?: string
-  stageId?: string
-  status?: DealProps["status"]
-  ownerUserId?: string
-  cursor?: string
-  limit?: number
-}
+export type { DealFilters }
 
 function parseDealStatus(value: string): DealProps["status"] {
   switch (value) {
