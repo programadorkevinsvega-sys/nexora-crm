@@ -95,7 +95,7 @@ export class SegmentMapper {
       row.name,
       row.description,
       row.isDynamic ?? false,
-      row.rulesJson as any,
+      row.rulesJson !== null && typeof row.rulesJson === 'object' && !Array.isArray(row.rulesJson) ? Object.fromEntries(Object.entries(row.rulesJson)) : null,
       row.createdAt,
       row.updatedAt,
     )
