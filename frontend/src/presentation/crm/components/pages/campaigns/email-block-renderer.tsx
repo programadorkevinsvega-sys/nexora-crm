@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { EmailBlock } from "./email-template-types"
+import type { EmailBlock } from "./email-template-types"
 
 interface Props {
   block: EmailBlock
@@ -10,6 +10,33 @@ interface Props {
   onDragStart: (e: React.DragEvent, id: string) => void
   onDragOver: (e: React.DragEvent) => void
   onDrop: (e: React.DragEvent, id: string) => void
+}
+
+function parseTextAlign(value: string | number | undefined): React.CSSProperties["textAlign"] {
+  if (value === "left" || value === "right" || value === "center" || value === "justify" || value === "start" || value === "end") return value
+  return "center"
+}
+
+function toCssProperties(style: Record<string, string | number> | undefined): React.CSSProperties {
+  const css: React.CSSProperties = {}
+  for (const [key, value] of Object.entries(style ?? {})) {
+    switch (key) {
+      case "textAlign": css.textAlign = parseTextAlign(value); break
+      case "height": css.height = value; break
+      case "width": css.width = value; break
+      case "maxWidth": css.maxWidth = value; break
+      case "backgroundColor": if (typeof value === "string") css.backgroundColor = value; break
+      case "color": if (typeof value === "string") css.color = value; break
+      case "fontSize": css.fontSize = value; break
+      case "fontWeight": css.fontWeight = value; break
+      case "padding": css.padding = value; break
+      case "margin": css.margin = value; break
+      case "borderRadius": css.borderRadius = value; break
+      case "lineHeight": css.lineHeight = value; break
+      case "border": if (typeof value === "string") css.border = value; break
+    }
+  }
+  return css
 }
 
 export function EmailBlockRenderer({ block, isSelected, onClick, onDragStart, onDragOver, onDrop }: Props) {
@@ -23,18 +50,18 @@ export function EmailBlockRenderer({ block, isSelected, onClick, onDragStart, on
     switch (block.type) {
       case "text":
         return (
-          <div style={block.style as React.CSSProperties} className="text-sm">
+          <div style={toCssProperties(block.style)} className="text-sm">
             {block.content || "Bloque de texto..."}
           </div>
         )
       case "image":
         return (
-          <div style={{ textAlign: (block.style?.textAlign as any) || "center" }}>
+          <div style={{ textAlign: parseTextAlign(block.style?.textAlign) }}>
             {block.url ? (
               <img
                 src={block.url}
                 alt={block.altText || ""}
-                style={{ ...(block.style as React.CSSProperties), maxWidth: "100%", height: "auto" }}
+                style={{ ...toCssProperties(block.style), maxWidth: "100%", height: "auto" }}
                 className="rounded-lg inline-block"
               />
             ) : (
@@ -50,14 +77,14 @@ export function EmailBlockRenderer({ block, isSelected, onClick, onDragStart, on
             <button
               type="button"
               style={{
-                ...(block.style as React.CSSProperties),
+                ...toCssProperties(block.style),
                 padding: "10px 24px",
                 cursor: "pointer",
                 border: "none",
                 borderRadius: "8px",
                 fontWeight: "bold",
-                backgroundColor: (block.style?.backgroundColor as string) || "#06b6d4",
-                color: (block.style?.color as string) || "#ffffff",
+                backgroundColor: typeof block.style?.backgroundColor === "string" ? block.style.backgroundColor : "#06b6d4",
+                color: typeof block.style?.color === "string" ? block.style.color : "#ffffff",
               }}
               className="text-xs shadow-md"
             >
@@ -77,7 +104,7 @@ export function EmailBlockRenderer({ block, isSelected, onClick, onDragStart, on
       case "divider":
         return (
           <hr
-            style={{ ...(block.style as React.CSSProperties), borderTop: "1px solid #27272a", borderBottom: "none" }}
+            style={{ ...toCssProperties(block.style), borderTop: "1px solid #27272a", borderBottom: "none" }}
           />
         )
       default:
