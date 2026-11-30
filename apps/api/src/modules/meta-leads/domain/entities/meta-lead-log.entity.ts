@@ -28,7 +28,7 @@ export class MetaLeadLog {
     campaignName?: string | null
     contactId?: string | null
     dealId?: string | null
-    leadData?: Record<string, any>
+    leadData?: Record<string, unknown>
     status?: string
     errorMessage?: string | null
   }): MetaLeadLog {
