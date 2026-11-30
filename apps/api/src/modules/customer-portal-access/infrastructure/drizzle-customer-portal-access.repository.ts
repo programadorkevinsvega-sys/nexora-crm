@@ -8,7 +8,7 @@ import { CustomerPortalAccessRepository, PortalAccount, PortalInvitation } from 
 export class DrizzleCustomerPortalAccessRepository extends CustomerPortalAccessRepository {
   private get db() { return getDb() }
 
-  private toInvitation(row: any): PortalInvitation {
+  private toInvitation(row: typeof customerPortalInvitations.$inferSelect): PortalInvitation {
     return {
       id: row.id, tenantId: row.tenantId, contactId: row.contactId, email: row.email,
       invitedBy: row.invitedBy, tokenHash: row.tokenHash, status: row.status,
@@ -16,7 +16,7 @@ export class DrizzleCustomerPortalAccessRepository extends CustomerPortalAccessR
     }
   }
 
-  private toAccount(row: any): PortalAccount {
+  private toAccount(row: typeof customerPortalAccounts.$inferSelect): PortalAccount {
     return {
       id: row.id, tenantId: row.tenantId, contactId: row.contactId, email: row.email,
       passwordHash: row.passwordHash, status: row.status,
