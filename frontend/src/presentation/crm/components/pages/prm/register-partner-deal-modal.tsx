@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { ApiPrmRepository } from '@src/infrastructure/crm/repositories/prm/api-prm.repository'
 import type { Partner } from '@crm/contracts'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 import { X, Handshake, Sparkles, ShieldCheck } from 'lucide-react'
 
 interface Props {
@@ -36,8 +37,8 @@ export function RegisterPartnerDealModal({ partners, onClose, onCreated }: Props
       })
       onCreated()
       onClose()
-    } catch (err: any) {
-      alert(err.message || 'Error al registrar deal para protección')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al registrar deal para protección'))
     } finally {
       setLoading(false)
     }
