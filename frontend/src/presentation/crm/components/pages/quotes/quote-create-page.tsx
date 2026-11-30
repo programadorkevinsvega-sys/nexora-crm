@@ -69,7 +69,7 @@ export function CreateQuotePage() {
       {
         tenantId,
         quoteNumber,
-        dealId: dealId || null,
+        dealId: dealId || undefined,
         validUntil,
         subtotal: parseFloat(subtotal) || 0,
         taxTotal: parseFloat(taxTotal) || 0,
