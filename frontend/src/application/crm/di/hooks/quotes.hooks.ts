@@ -13,83 +13,49 @@ import type { RejectQuoteUseCase } from "../../quotes/use-cases/reject-quote.use
 import type { DeleteQuoteUseCase } from "../../quotes/use-cases/delete-quote.use-case"
 import type { SendQuoteUseCase } from "../../quotes/use-cases/send-quote.use-case"
 
-export function useQuotesList(params?: Parameters<ListQuotesUseCase['execute']>[0]) {
-  return useQuery({
-    queryKey: ["quotes", "list", params],
-    queryFn: async () => {
-      const uc = container.resolve<ListQuotesUseCase>(DI_TOKENS.ListQuotes)
-      return unwrap(await uc.execute(params))
-    },
-  })
+export function useQuotesList(params?: Parameters<ListQuotesUseCase["execute"]>[0]) {
+  return useQuery({ queryKey: ["quotes", "list", params], queryFn: async () => unwrap(await container.resolve<ListQuotesUseCase>(DI_TOKENS.ListQuotes).execute(params)) })
 }
-
 export function useQuote(id: string) {
-  return useQuery({
-    queryKey: ["quotes", id],
-    queryFn: async () => {
-      const uc = container.resolve<GetQuoteUseCase>(DI_TOKENS.GetQuote)
-      return unwrap(await uc.execute(id))
-    },
-    enabled: !!id,
-  })
+  return useQuery({ queryKey: ["quotes", id], queryFn: async () => unwrap(await container.resolve<GetQuoteUseCase>(DI_TOKENS.GetQuote).execute(id)), enabled: id.length > 0 })
 }
-
 export function useCreateQuote() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (data: Parameters<CreateQuoteUseCase['execute']>[0]) => {
-      const uc = container.resolve<CreateQuoteUseCase>(DI_TOKENS.CreateQuote)
-      return unwrap(await uc.execute(data))
-    },
+    mutationFn: async (data: Parameters<CreateQuoteUseCase["execute"]>[0]) => unwrap(await container.resolve<CreateQuoteUseCase>(DI_TOKENS.CreateQuote).execute(data)),
     onSuccess: () => { useToastStore.getState().addToast("Quote created", "success"); qc.invalidateQueries({ queryKey: ["quotes"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
 export function useAcceptQuote() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (id: string) => {
-      const uc = container.resolve<AcceptQuoteUseCase>(DI_TOKENS.AcceptQuote)
-      return unwrap(await uc.execute(id))
-    },
+    mutationFn: async (id: Parameters<AcceptQuoteUseCase["execute"]>[0]) => unwrap(await container.resolve<AcceptQuoteUseCase>(DI_TOKENS.AcceptQuote).execute(id)),
     onSuccess: () => { useToastStore.getState().addToast("Quote accepted", "success"); qc.invalidateQueries({ queryKey: ["quotes"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
 export function useRejectQuote() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, reason }: { id: string; reason?: Parameters<RejectQuoteUseCase['execute']>[1] }) => {
-      const uc = container.resolve<RejectQuoteUseCase>(DI_TOKENS.RejectQuote)
-      return unwrap(await uc.execute(id, reason))
-    },
+    mutationFn: async (id: Parameters<RejectQuoteUseCase["execute"]>[0]) => unwrap(await container.resolve<RejectQuoteUseCase>(DI_TOKENS.RejectQuote).execute(id)),
     onSuccess: () => { useToastStore.getState().addToast("Quote rejected", "success"); qc.invalidateQueries({ queryKey: ["quotes"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
 export function useDeleteQuote() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (id: string) => {
-      const uc = container.resolve<DeleteQuoteUseCase>(DI_TOKENS.DeleteQuote)
-      return unwrap(await uc.execute(id))
-    },
+    mutationFn: async (id: string) => unwrap(await container.resolve<DeleteQuoteUseCase>(DI_TOKENS.DeleteQuote).execute(id)),
     onSuccess: () => { useToastStore.getState().addToast("Quote deleted", "success"); qc.invalidateQueries({ queryKey: ["quotes"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
 export function useSendQuote() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (id: string) => {
-      const uc = container.resolve<SendQuoteUseCase>(DI_TOKENS.SendQuote)
-      return unwrap(await uc.execute(id))
-    },
+    mutationFn: async (id: string) => unwrap(await container.resolve<SendQuoteUseCase>(DI_TOKENS.SendQuote).execute(id)),
     onSuccess: () => { useToastStore.getState().addToast("Quote sent", "success"); qc.invalidateQueries({ queryKey: ["quotes"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
