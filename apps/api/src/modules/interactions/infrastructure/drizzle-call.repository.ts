@@ -13,7 +13,7 @@ export class DrizzleCallRepository extends CallRepository {
 
   async findById(tenantId: string, id: string): Promise<Call | null> {
     const row = await this.db.query.calls.findFirst({
-      where: and(eq(callsTable.tenantId, tenantId)!, eq(callsTable.id, id)) as any,
+      where: and(eq(callsTable.tenantId, tenantId), eq(callsTable.id, id)),
     })
     return row ? CallMapper.toDomain(row) : null
   }
@@ -25,7 +25,7 @@ export class DrizzleCallRepository extends CallRepository {
     if (filter.contactId) conditions.push(eq(callsTable.contactId, filter.contactId))
 
     const rows = await this.db.query.calls.findMany({
-      where: and(...conditions.filter(Boolean)!) as any,
+      where: and(...conditions),
       limit: filter.limit + 1,
       orderBy: [asc(callsTable.createdAt), asc(callsTable.id)],
     })
