@@ -91,7 +91,7 @@ function assignContactProperty<K extends keyof ContactUpdateInput>(
   key: K,
   value: ContactUpdateInput[K],
 ): void {
-  if (value !== undefined) props[key] = value
+  if (value !== undefined) Object.assign(props, { [key]: value })
 }
 
 export class Contact extends Entity<ContactProps> {
