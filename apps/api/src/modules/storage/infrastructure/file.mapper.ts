@@ -1,7 +1,8 @@
 import { File } from '../domain/entities/file.entity'
+import { files as filesTable } from '@crm/database'
 
 export class FileMapper {
-  static toDomain(r: any): File {
+  static toDomain(r: typeof filesTable.$inferSelect): File {
     return new File(r.id, r.tenantId, r.originalName, r.mimeType, r.sizeBytes,
       r.storageKey, r.bucket, r.uploadedByUserId, r.entityType, r.entityId,
       r.metadataJson, r.checksumSha256, r.isPublic, r.createdAt, r.updatedAt, r.deletedAt)
