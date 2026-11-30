@@ -7,24 +7,24 @@ import type { Ticket, TicketCreateInput, TicketUpdateInput } from "@/src/domain/
 export const ApiTicketRepository = {
   async list(filters: TicketFilters = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<Ticket>> {
     const params = { ...filters, cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
-    return api.get<PaginatedResult<Ticket>>(`/api/tickets${qs(params)}`)
+    return api.get<PaginatedResult<Ticket>>(`/api/support-tickets${qs(params)}`)
   },
   async getById(id: string): Promise<Ticket> {
-    return api.get<Ticket>(`/api/tickets/${id}`)
+    return api.get<Ticket>(`/api/support-tickets/${id}`)
   },
   async create(data: TicketCreateInput): Promise<Ticket> {
-    return api.post<Ticket>("/api/tickets", data)
+    return api.post<Ticket>("/api/support-tickets", { subject: data.subject, description: data.description, contactId: data.contactId, priority: data.priority, assignedUserId: data.assignedUserId, slaId: data.slaId })
   },
   async update(id: string, data: TicketUpdateInput): Promise<Ticket> {
-    return api.put<Ticket>(`/api/tickets/${id}`, data)
+    return api.put<Ticket>(`/api/support-tickets/${id}`, data)
   },
   async delete(id: string): Promise<void> {
-    return api.delete(`/api/tickets/${id}`)
+    return api.delete(`/api/support-tickets/${id}`)
   },
   async updateStatus(id: string, status: Ticket["status"]): Promise<Ticket> {
-    return api.put<Ticket>(`/api/tickets/${id}/status`, { status })
+    return api.put<Ticket>(`/api/support-tickets/${id}/status`, { status })
   },
   async assign(id: string, assignedUserId: string): Promise<Ticket> {
-    return api.put<Ticket>(`/api/tickets/${id}/assign`, { assignedUserId })
+    return api.put<Ticket>(`/api/support-tickets/${id}/assign`, { assignedUserId })
   },
 }
