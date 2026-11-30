@@ -9,7 +9,7 @@ import { ApiQuoteRepository } from "@src/infrastructure/crm/repositories/contrac
 import { ApiSalesTeamRepository } from "@src/infrastructure/crm/repositories/sales-teams/api-sales-team.repository"
 import { ApiHelpdeskRepository, ApiMailboxRepository, ApiThreadRepository } from "@src/infrastructure/crm/repositories/helpdesk/api-helpdesk.repository"
 import { ApiAffiliateRepository, ApiAffiliateProgramRepository, ApiCommissionRepository, ApiPayoutRepository } from "@src/infrastructure/crm/repositories/affiliates/api-affiliate.repository"
-import { ApiPersonalCrmRepository } from "@src/infrastructure/crm/repositories/personal-crm/api-personal-crm.repository"
+import { ApiPersonalCrmRepository, ApiLifeEventRepository, ApiGiftRepository, ApiDebtRepository, ApiReminderRepository, ApiPetRepository } from "@src/infrastructure/crm/repositories/personal-crm/api-personal-crm.repository"
 import { ApiLoyaltyRepository } from "@src/infrastructure/crm/repositories/loyalty/api-loyalty.repository"
 import { ApiTagRepository } from "@src/infrastructure/crm/repositories/tags/api-tag.repository"
 import { ApiAutomationRepository } from "@src/infrastructure/crm/repositories/automation/api-automation.repository"
@@ -143,7 +143,11 @@ export function registerOperationsDependencies() {
   const programRepo = ApiAffiliateProgramRepository
   const commissionRepo = ApiCommissionRepository
   const payoutRepo = ApiPayoutRepository
-  const personalRepo = ApiPersonalCrmRepository
+  const lifeEventRepo = ApiLifeEventRepository
+  const giftRepo = ApiGiftRepository
+  const debtRepo = ApiDebtRepository
+  const reminderRepo = ApiReminderRepository
+  const petRepo = ApiPetRepository
   const loyaltyRepo = ApiLoyaltyRepository
   const tagRepo = ApiTagRepository
 
@@ -215,18 +219,18 @@ export function registerOperationsDependencies() {
   container.register(DI_TOKENS.ListPayouts, new ListPayoutsUseCase(payoutRepo))
   container.register(DI_TOKENS.CreatePayout, new CreatePayoutUseCase(payoutRepo))
 
-  container.register(DI_TOKENS.ListLifeEvents, new ListLifeEventsUseCase(personalRepo))
-  container.register(DI_TOKENS.CreateLifeEvent, new CreateLifeEventUseCase(personalRepo))
-  container.register(DI_TOKENS.ListGifts, new ListGiftsUseCase(personalRepo))
-  container.register(DI_TOKENS.CreateGift, new CreateGiftUseCase(personalRepo))
-  container.register(DI_TOKENS.ListDebts, new ListDebtsUseCase(personalRepo))
-  container.register(DI_TOKENS.CreateDebt, new CreateDebtUseCase(personalRepo))
-  container.register(DI_TOKENS.SettleDebt, new SettleDebtUseCase(personalRepo))
-  container.register(DI_TOKENS.ListReminders, new ListRemindersUseCase(personalRepo))
-  container.register(DI_TOKENS.CreateReminder, new CreateReminderUseCase(personalRepo))
-  container.register(DI_TOKENS.ToggleReminder, new ToggleReminderUseCase(personalRepo))
-  container.register(DI_TOKENS.ListPets, new ListPetsUseCase(personalRepo))
-  container.register(DI_TOKENS.CreatePet, new CreatePetUseCase(personalRepo))
+  container.register(DI_TOKENS.ListLifeEvents, new ListLifeEventsUseCase(lifeEventRepo))
+  container.register(DI_TOKENS.CreateLifeEvent, new CreateLifeEventUseCase(lifeEventRepo))
+  container.register(DI_TOKENS.ListGifts, new ListGiftsUseCase(giftRepo))
+  container.register(DI_TOKENS.CreateGift, new CreateGiftUseCase(giftRepo))
+  container.register(DI_TOKENS.ListDebts, new ListDebtsUseCase(debtRepo))
+  container.register(DI_TOKENS.CreateDebt, new CreateDebtUseCase(debtRepo))
+  container.register(DI_TOKENS.SettleDebt, new SettleDebtUseCase(debtRepo))
+  container.register(DI_TOKENS.ListReminders, new ListRemindersUseCase(reminderRepo))
+  container.register(DI_TOKENS.CreateReminder, new CreateReminderUseCase(reminderRepo))
+  container.register(DI_TOKENS.ToggleReminder, new ToggleReminderUseCase(reminderRepo))
+  container.register(DI_TOKENS.ListPets, new ListPetsUseCase(petRepo))
+  container.register(DI_TOKENS.CreatePet, new CreatePetUseCase(petRepo))
 
   container.register(DI_TOKENS.GetLoyaltyProfile, new GetProfileUseCase(loyaltyRepo))
   container.register(DI_TOKENS.EarnPoints, new EarnPointsUseCase(loyaltyRepo))
