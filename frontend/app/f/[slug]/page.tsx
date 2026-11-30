@@ -21,7 +21,7 @@ export default function PublicFormPage() {
   const slug = params.slug
   const { data: form, isLoading, isError } = usePublicWebForm(slug)
 
-  const [formData, setFormData] = useState<Record<string, unknown>>({})
+  const [formData, setFormData] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -49,7 +49,7 @@ export default function PublicFormPage() {
     )
   }
 
-  const fields = (form.fields as FormField[]) || []
+  const fields: FormField[] = form.fields ?? []
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -60,9 +60,10 @@ export default function PublicFormPage() {
       const res = await ApiWebFormsRepository.submitPublic(form.slug || form.id, formData)
       if (res.success) {
         setSubmitted(true)
-        if (res.redirectUrl) {
+        const redirectUrl = res.redirectUrl
+        if (redirectUrl) {
           window.setTimeout(() => {
-            window.location.href = res.redirectUrl
+            window.location.href = redirectUrl
           }, 1500)
         }
       }
@@ -134,7 +135,7 @@ export default function PublicFormPage() {
                       required={field.required}
                       rows={4}
                       placeholder={field.placeholder || ""}
-                      value={typeof formData[field.id] === "string" ? formData[field.id] : ""}
+                      value={formData[field.id] ?? ""}
                       onChange={(e) => setFormData({ ...formData, [field.id]: e.target.value })}
                       style={{
                         borderRadius: form.borderRadius || "12px",
