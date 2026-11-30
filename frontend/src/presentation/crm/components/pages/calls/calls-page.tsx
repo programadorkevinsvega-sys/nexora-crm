@@ -142,7 +142,7 @@ export function CallsListPage() {
               {isCreating ? "Guardando..." : "Guardar Llamada"}
             </Button>
           </div>
-        </form> </form>
+        </form>
       </Modal>
     </div>
   )
