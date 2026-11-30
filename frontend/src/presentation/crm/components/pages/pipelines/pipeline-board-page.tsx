@@ -29,7 +29,7 @@ export function PipelineBoardPage() {
     deals: stage.deals.map((deal) => ({
       id: deal.id,
       name: deal.name,
-      amount: deal.value ?? undefined,
+      amount: deal.amount,
     })),
   })) ?? []
 
@@ -40,11 +40,11 @@ export function PipelineBoardPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title={pipeline.pipeline.name}
+        title={pipeline.name}
         description="Pipeline board"
         breadcrumb={[
           { label: "Pipelines", href: "/pipelines" },
-          { label: pipeline.pipeline.name },
+          { label: pipeline.name }, 
         ]}
         actions={
           <Button onClick={() => setShowCreateDeal(true)}>
@@ -63,7 +63,7 @@ export function PipelineBoardPage() {
       {showCreateDeal && (
         <CreateDealModal
           pipelineId={pipelineId}
-          stages={(pipeline.stages ?? []).map((stage): PipelineStage => ({ id: stage.id, pipelineId: pipeline.pipeline.id, name: stage.name, order: stage.displayOrder, color: null, probabilityPercent: stage.probabilityPercent }))}
+          stages={(pipeline.stages ?? []).map((stage): PipelineStage => ({ id: stage.id, pipelineId: pipeline.id, name: stage.name, order: stage.displayOrder, color: null, probabilityPercent: stage.probabilityPercent }))}
           onClose={() => setShowCreateDeal(false)}
           onSuccess={() => setShowCreateDeal(false)}
         />
