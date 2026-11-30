@@ -14,7 +14,6 @@ import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { Badge } from "@/src/presentation/crm/components/ui/Badge"
 import { ErrorState } from "@/src/presentation/components/error-state"
 import { FormInput } from "@/src/presentation/crm/components/ui/FormField"
-import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useSegmentsList, useCreateSegment } from "@src/application/crm/di/hooks"
 
 const segmentSchema = z.object({
@@ -25,17 +24,16 @@ const segmentSchema = z.object({
 type SegmentFormData = z.infer<typeof segmentSchema>
 
 export function SegmentListPage() {
-  const { tenantId } = useAuth()
   const [showCreate, setShowCreate] = useState(false)
   const { register, handleSubmit, reset, formState: { errors } } = useForm<SegmentFormData>({
     resolver: zodResolver(segmentSchema),
   })
 
-  const { data, isLoading, isError, error } = useSegmentsList({ tenantId: tenantId! })
+  const { data, isLoading, isError, error } = useSegmentsList()
+  const segments = data?.data ?? []
 
   const { mutate: createSegment, isPending } = useCreateSegment()
 
-  if (!tenantId) return <Skeleton className="h-96" />
   if (isError) return <ErrorState message={error?.message} />
 
   return (
@@ -53,9 +51,9 @@ export function SegmentListPage() {
 
       {isLoading ? (
         <Skeleton className="h-64" />
-      ) : (Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : []).length > 0 ? (
+      ) : segments.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {(Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : []).map((segment: any) => (
+          {segments.map((segment) => (
             <Card key={segment.id} className="p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-body font-sans font-semibold text-paper">{segment.name}</h3>
