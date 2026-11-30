@@ -30,6 +30,8 @@ import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { Avatar } from "@/src/presentation/crm/components/ui/Avatar"
 import { ApiCustomer360Repository } from "@/src/infrastructure/crm/repositories/customer-360/api-customer-360.repository"
 import { ApiInboxRepository } from "@/src/infrastructure/crm/repositories/inbox/api-inbox.repository"
+import { ApiNoteRepository } from "@/src/infrastructure/crm/repositories/notes/api-note.repository"
+import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { ContactEnrichmentCard } from "@src/presentation/crm/components/pages/contacts/contact-enrichment-card"
 import { CustomerHealthScoreCard } from "@src/presentation/crm/components/pages/contacts/customer-health-score-card"
 import type { Customer360Profile, CustomerTimelineItem, TimelineItemType } from "@crm/contracts"
@@ -38,6 +40,7 @@ import { getErrorMessage } from "@/src/presentation/utils/error-message"
 export function Customer360Page() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
+  const { tenantId, userId } = useAuth()
   const contactId = params.id
 
   const [profile, setProfile] = useState<Customer360Profile | null>(null)
@@ -95,6 +98,14 @@ export function Customer360Page() {
           recipientIdentifier: profile.email,
           subject: subjectText.trim() || "Contacto Nexora CRM",
           bodyText: messageText.trim(),
+        })
+      } else if (actionModal === "NOTE") {
+        if (!tenantId || !userId) throw new Error("No se pudo validar la sesión para crear la nota.")
+        await ApiNoteRepository.create({
+          tenantId,
+          contactId,
+          content: messageText.trim(),
+          authorUserId: userId,
         })
       }
       setActionModal(null)
@@ -370,7 +381,9 @@ export function Customer360Page() {
           title={
             actionModal === "WHATSAPP"
               ? `Enviar WhatsApp a ${profile.firstName}`
-              : `Enviar Correo Electrónico a ${profile.firstName}`
+              : actionModal === "EMAIL"
+                ? `Enviar Correo Electrónico a ${profile.firstName}`
+                : `Crear Nota para ${profile.firstName}`
           }
           size="md"
         >
@@ -404,7 +417,7 @@ export function Customer360Page() {
               </Button>
               <Button onClick={handleSendQuickAction} disabled={sending}>
                 <Send className="h-3.5 w-3.5 mr-1" />
-                {sending ? "Enviando..." : "Enviar Mensaje"}
+                {sending ? "Guardando..." : actionModal === "NOTE" ? "Guardar Nota" : "Enviar Mensaje"}
               </Button>
             </div>
           </div>
