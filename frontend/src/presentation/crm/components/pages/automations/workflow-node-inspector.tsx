@@ -4,7 +4,7 @@ import React from "react"
 import { X, Settings, Trash2, Check, Clock, ShieldCheck } from "lucide-react"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { WorkflowActionInspector } from "./workflow-action-inspector"
-import type { WorkflowStep } from "@/src/domain/crm/automation/workflow.entity"
+import type { WorkflowStep, ConditionOperator } from "@/src/domain/crm/automation/workflow.entity"
 
 interface WorkflowNodeInspectorProps {
   step: WorkflowStep
@@ -12,6 +12,19 @@ interface WorkflowNodeInspectorProps {
   onUpdate: (updated: WorkflowStep) => void
   onDelete: () => void
   onClose: () => void
+}
+
+function parseConditionOperator(value: string): ConditionOperator {
+  switch (value) {
+    case "EQUALS":
+    case "NOT_EQUALS":
+    case "GREATER_THAN":
+    case "LESS_THAN":
+    case "CONTAINS":
+    case "IN":
+    case "IS_EMPTY": return value
+    default: return "EQUALS"
+  }
 }
 
 const CONDITION_FIELDS = [
@@ -124,7 +137,7 @@ export function WorkflowNodeInspector({
                       ...step,
                       condition: {
                         field: step.condition?.field || "contact.leadScore",
-                        operator: e.target.value as any,
+                        operator: parseConditionOperator(e.target.value),
                         value: step.condition?.value ?? 0,
                       },
                     })
