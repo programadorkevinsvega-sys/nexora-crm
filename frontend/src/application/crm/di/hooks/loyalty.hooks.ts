@@ -13,70 +13,40 @@ import type { CreateSegmentUseCase } from "../../loyalty/use-cases/create-segmen
 import type { AssignToSegmentUseCase } from "../../loyalty/use-cases/assign-to-segment.use-case"
 
 export function useLoyaltyProfile(contactId: string) {
-  return useQuery({
-    queryKey: ["loyalty", "profile", contactId],
-    queryFn: async () => {
-      const uc = container.resolve<GetProfileUseCase>(DI_TOKENS.GetLoyaltyProfile)
-      return unwrap(await uc.execute(contactId))
-    },
-    enabled: !!contactId,
-  })
+  return useQuery({ queryKey: ["loyalty", "profile", contactId], queryFn: async () => unwrap(await container.resolve<GetProfileUseCase>(DI_TOKENS.GetLoyaltyProfile).execute(contactId)), enabled: contactId.length > 0 })
 }
-
 export function useEarnPoints() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ contactId, points }: { contactId: string; points: number }) => {
-      const uc = container.resolve<EarnPointsUseCase>(DI_TOKENS.EarnPoints)
-      return unwrap(await uc.execute(contactId, points))
-    },
+    mutationFn: async ({ contactId, points }: { contactId: string; points: number }) => unwrap(await container.resolve<EarnPointsUseCase>(DI_TOKENS.EarnPoints).execute(contactId, points)),
     onSuccess: () => { useToastStore.getState().addToast("Points earned", "success"); qc.invalidateQueries({ queryKey: ["loyalty"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
 export function useRedeemPoints() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ contactId, points }: { contactId: string; points: number }) => {
-      const uc = container.resolve<RedeemPointsUseCase>(DI_TOKENS.RedeemPoints)
-      return unwrap(await uc.execute(contactId, points))
-    },
+    mutationFn: async ({ contactId, points }: { contactId: string; points: number }) => unwrap(await container.resolve<RedeemPointsUseCase>(DI_TOKENS.RedeemPoints).execute(contactId, points)),
     onSuccess: () => { useToastStore.getState().addToast("Points redeemed", "success"); qc.invalidateQueries({ queryKey: ["loyalty"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
-export function useSegmentsList(params?: Parameters<ListSegmentsUseCase['execute']>[0]) {
-  return useQuery({
-    queryKey: ["loyalty", "segments", params],
-    queryFn: async () => {
-      const uc = container.resolve<ListSegmentsUseCase>(DI_TOKENS.ListSegments)
-      return unwrap(await uc.execute(params))
-    },
-  })
+export function useSegmentsList() {
+  return useQuery({ queryKey: ["loyalty", "segments"], queryFn: async () => unwrap(await container.resolve<ListSegmentsUseCase>(DI_TOKENS.ListSegments).execute()) })
 }
-
 export function useCreateSegment() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (data: Parameters<CreateSegmentUseCase['execute']>[0]) => {
-      const uc = container.resolve<CreateSegmentUseCase>(DI_TOKENS.CreateSegment)
-      return unwrap(await uc.execute(data))
-    },
+    mutationFn: async (data: Parameters<CreateSegmentUseCase["execute"]>[0]) => unwrap(await container.resolve<CreateSegmentUseCase>(DI_TOKENS.CreateSegment).execute(data)),
     onSuccess: () => { useToastStore.getState().addToast("Segment created", "success"); qc.invalidateQueries({ queryKey: ["loyalty"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
-
 export function useAssignToSegment() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ segmentId, contactId }: { segmentId: string; contactId: string }) => {
-      const uc = container.resolve<AssignToSegmentUseCase>(DI_TOKENS.AssignToSegment)
-      return unwrap(await uc.execute(segmentId, contactId))
-    },
+    mutationFn: async ({ segmentId, contactId }: { segmentId: string; contactId: string }) => unwrap(await container.resolve<AssignToSegmentUseCase>(DI_TOKENS.AssignToSegment).execute(segmentId, contactId)),
     onSuccess: () => { useToastStore.getState().addToast("Assigned to segment", "success"); qc.invalidateQueries({ queryKey: ["loyalty"] }) },
-    onError: (e: unknown) => useToastStore.getState().addToast(e instanceof Error ? e.message : "Failed", "error"),
+    onError: (error: unknown) => useToastStore.getState().addToast(error instanceof Error ? error.message : "Failed", "error"),
   })
 }
