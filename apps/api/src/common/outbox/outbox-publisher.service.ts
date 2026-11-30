@@ -1,6 +1,6 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
+import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
 import { getDb, outboxEvents } from '@crm/database'
-import { eq } from 'drizzle-orm'
+import { eq, type SQL } from 'drizzle-orm'
 import { NatsService } from '../nats/nats.service'
 
 type JsonObject = Record<string, unknown>
@@ -10,12 +10,36 @@ function isRecord(value: unknown): value is JsonObject {
 }
 
 @Injectable()
+export interface OutboxNatsPublisher {
+  publish(subject: string, payload: Record<string, unknown>): Promise<void>
+  publishScheduled(payload: Record<string, unknown>, resumeAt: string, messageId: string): Promise<void>
+}
+
+export interface OutboxPublisherDatabase {
+  select(): {
+    from(table: typeof outboxEvents): {
+      where(condition: SQL): {
+        limit(limit: number): Promise<Array<typeof outboxEvents.$inferSelect>>
+      }
+    }
+  }
+  update(table: typeof outboxEvents): {
+    set(values: Partial<typeof outboxEvents.$inferInsert>): {
+      where(condition: SQL): PromiseLike<unknown>
+    }
+  }
+}
+
 export class OutboxPublisherService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OutboxPublisherService.name)
   private intervalId: ReturnType<typeof setInterval> | null = null
   private publishing = false
 
-  constructor(private readonly nats: NatsService) {}
+  constructor(@Inject(NatsService) private readonly nats: OutboxNatsPublisher) {}
+
+  protected getDatabase(): OutboxPublisherDatabase {
+    return getDb()
+  }
 
   onModuleInit(): void {
     this.intervalId = setInterval(() => this.publishPendingEvents(), 5_000)
@@ -31,7 +55,7 @@ export class OutboxPublisherService implements OnModuleInit, OnModuleDestroy {
     this.publishing = true
 
     try {
-      const db = getDb()
+      const db = this.getDatabase()
       const pendingEvents = await db
         .select()
         .from(outboxEvents)
