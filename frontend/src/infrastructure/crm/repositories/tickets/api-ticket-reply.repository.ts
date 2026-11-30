@@ -1,5 +1,6 @@
 import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import type { Pagination } from "@/src/domain/crm/common/value-objects/Pagination"
 import type { TicketReply, TicketReplyCreateInput } from "@/src/domain/crm/support-tickets/ticket-reply.entity"
 
 interface TicketRepliesResponse {
@@ -8,10 +9,10 @@ interface TicketRepliesResponse {
 }
 
 export const ApiTicketReplyRepository = {
-  async list(filters: { ticketId?: string } = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<TicketReply>> {
+  async list(filters: { ticketId?: string } = {}, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<TicketReply>> {
     return ApiTicketReplyRepository.listByTicketId(filters.ticketId ?? '', pagination)
   },
-  async listByTicketId(ticketId: string, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<TicketReply>> {
+  async listByTicketId(ticketId: string, pagination?: Pagination | { cursor?: string; limit?: number }): Promise<PaginatedResult<TicketReply>> {
     const params = { cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
     const response = await api.get<TicketRepliesResponse | TicketReply[]>(`/api/tickets/${ticketId}/replies${qs(params)}`)
     if (Array.isArray(response)) return { data: response, nextCursor: null }
