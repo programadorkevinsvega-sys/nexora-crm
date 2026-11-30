@@ -50,7 +50,7 @@ export class ReportExportService {
   }
 
   static exportToCSV(
-    data: Record<string, any>[],
+    data: ReportRow[],
     columns: ReportColumn[],
     fileName = 'Reporte_Personalizado'
   ): void {
