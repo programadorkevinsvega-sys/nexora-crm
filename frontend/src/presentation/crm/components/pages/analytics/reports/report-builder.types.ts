@@ -1,3 +1,6 @@
+export type ReportCellValue = string | number | boolean | null
+export type ReportRow = Record<string, ReportCellValue>
+
 export type ReportDataSource = 'deals' | 'contacts' | 'companies' | 'tickets' | 'quotes'
 
 export type ColumnDataType = 'text' | 'number' | 'currency' | 'date' | 'badge' | 'percentage'
