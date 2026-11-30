@@ -9,6 +9,7 @@ import { Badge } from "@/src/presentation/crm/components/ui/Badge"
 import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { ApiCpqRepository } from "@/src/infrastructure/crm/repositories/cpq/api-cpq.repository"
 import type { QuoteApproval } from "@/src/domain/crm/cpq/cpq.entity"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 export function ApprovalsPage() {
   const [approvals, setApprovals] = useState<QuoteApproval[]>([])
@@ -20,8 +21,8 @@ export function ApprovalsPage() {
       setLoading(true)
       const list = await ApiCpqRepository.listPendingApprovals()
       setApprovals(list)
-    } catch (err: any) {
-      console.error("Failed to load approvals:", err)
+    } catch (err: unknown) {
+      console.error("Failed to load approvals:", getErrorMessage(err, "Unknown error"))
     } finally {
       setLoading(false)
     }
@@ -37,8 +38,8 @@ export function ApprovalsPage() {
       const reason = status === "REJECTED" ? prompt("Please enter a rejection reason:") || "Rejected by Manager" : undefined
       await ApiCpqRepository.decideApproval(id, { status, rejectionReason: reason })
       await fetchApprovals()
-    } catch (err: any) {
-      alert(`Decision failed: ${err?.message}`)
+    } catch (err: unknown) {
+      alert(`Decision failed: ${getErrorMessage(err, "Unknown error")}`)
     } finally {
       setProcessingId(null)
     }
