@@ -9,7 +9,6 @@ import { Card } from "@/src/presentation/crm/components/ui/Card"
 import { PageHeader } from "@/src/presentation/crm/components/common/PageHeader"
 import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { ErrorState } from "@/src/presentation/components/error-state"
-import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useContract, useUpdateContract } from "@src/application/crm/di/hooks"
 import type { ContractUpdateInput } from "@/src/domain/crm/contracts/contract.entity"
 
@@ -27,7 +26,6 @@ function parseContractFormStatus(value: string): ContractUpdateInput["status"] {
 export function EditContractPage() {
   const params = useParams()
   const router = useRouter()
-  const { tenantId } = useAuth()
   const id = params.id as string
 
   const { data: contract, isLoading, isError, error } = useContract(id)
@@ -75,7 +73,7 @@ export function EditContractPage() {
 
         <div className="space-y-2">
           <label className="text-caption text-ash font-medium">Status</label>
-          <Select value={status} onChange={(e) => setStatus(parseContractFormStatus(e.target.value))>
+          <Select value={status} onChange={(e) => setStatus(parseContractFormStatus(e.target.value))}>
             <option value="DRAFT">Draft</option>
             <option value="ACTIVE">Active</option>
             <option value="EXPIRED">Expired</option>
