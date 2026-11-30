@@ -42,19 +42,21 @@ export const ApiPipelineRepository = {
     return { data: [], nextCursor: null }
   },
   async getById(id: string): Promise<DomainPipeline> {
-    return toDomainPipeline(await api.get<PipelineResponse>(`/api/pipelines/${id}`))
+    const board = await this.getBoard(id)
+    return toDomainPipeline({ id: board.id, tenantId: board.tenantId, name: board.name, createdAt: board.createdAt })
   },
   async create(data: PipelineCreateInput): Promise<DomainPipeline> {
     return toDomainPipeline(await api.post<PipelineResponse>("/api/pipelines", { name: data.name }))
   },
   async update(id: string, data: PipelineUpdateInput): Promise<DomainPipeline> {
-    return toDomainPipeline(await api.put<PipelineResponse>(`/api/pipelines/${id}`, { name: data.name }))
+    await api.put<{ id: string }>(`/api/pipelines/${id}`, { name: data.name })
+    return this.getById(id)
   },
   async delete(id: string): Promise<void> {
     await api.delete(`/api/pipelines/${id}`)
   },
   async getBoard(id: string): Promise<PipelineBoard> {
-    return api.get<PipelineBoard>(`/api/pipelines/${id}/board`)
+    return api.get<PipelineBoard>(`/api/pipelines/${id}`)
   },
   async createStage(pipelineId: string, data: Omit<StageCreateInput, "pipelineId">): Promise<Stage> {
     const response = await api.post<{ id: string; name: string; displayOrder: number; probabilityPercent: number; createdAt: string }>(`/api/pipelines/${pipelineId}/stages`, {
