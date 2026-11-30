@@ -7,6 +7,7 @@ export interface ContactFilters {
   search?: string
   leadStatus?: string
   isStarred?: boolean
+  assignedUserId?: string
   cursor?: string
   limit?: number
 }
