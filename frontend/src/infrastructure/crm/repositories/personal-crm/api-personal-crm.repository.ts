@@ -32,27 +32,6 @@ function parseList<T>(response: unknown, schema: ZodType<T>): T[] {
   return schema.array().parse(rows)
 }
 
-function normalizeLifeEvent(value: ReturnType<typeof LifeEventSchema.parse>): LifeEventDto {
-  return { ...value, isYearlyRecurring: value.isYearlyRecurring ?? false }
-}
-
-function normalizeGift(value: ReturnType<typeof GiftSchema.parse>): GiftDto {
-  return { ...value, status: value.status ?? "IDEA", estimatedValue: value.estimatedValue ?? 0 }
-}
-
-function normalizeDebt(value: ReturnType<typeof DebtSchema.parse>): DebtDto {
-  return { ...value, status: value.status ?? "UNPAID" }
-}
-
-function normalizeReminder(value: ReturnType<typeof ReminderSchema.parse>): ReminderDto {
-  return {
-    ...value,
-    isActive: value.isActive ?? true,
-    frequencyType: value.frequencyType ?? "DAILY",
-    frequencyInterval: value.frequencyInterval ?? 1,
-  }
-}
-
 function toDomainLifeEvent(dto: LifeEventDto): DomainLifeEvent {
   return DomainLifeEvent.create({
     tenantId: dto.tenantId,
@@ -118,7 +97,7 @@ export class ApiPersonalCrmRepository {
   static async listLifeEvents(params?: { contactId?: string } | string): Promise<{ data: LifeEventDto[] }> {
     const contactId = typeof params === "string" ? params : params?.contactId
     const response: unknown = await api.get<unknown>(`/api/personal-crm/life-events${qs({ contactId })}`)
-    return { data: parseList(response, LifeEventSchema).map(normalizeLifeEvent) }
+    return { data: parseList(response, LifeEventSchema).map((row) => ({ ...row, isYearlyRecurring: row.isYearlyRecurring ?? false })) }
   }
 
   static async createLifeEvent(data: LifeEventCreateInput): Promise<LifeEventDto> {
@@ -130,13 +109,14 @@ export class ApiPersonalCrmRepository {
       happenedAt: data.happenedAt ?? undefined,
       isYearlyRecurring: data.isYearlyRecurring,
     })
-    return normalizeLifeEvent(LifeEventSchema.parse(response))
+    const parsed = LifeEventSchema.parse(response)
+    return { ...parsed, isYearlyRecurring: parsed.isYearlyRecurring ?? false }
   }
 
   static async listGifts(params?: { contactId?: string } | string): Promise<{ data: GiftDto[] }> {
     const contactId = typeof params === "string" ? params : params?.contactId
     const response: unknown = await api.get<unknown>(`/api/personal-crm/gifts${qs({ contactId })}`)
-    return { data: parseList(response, GiftSchema).map(normalizeGift) }
+    return { data: parseList(response, GiftSchema).map((row) => ({ ...row, status: row.status ?? "IDEA", estimatedValue: row.estimatedValue ?? 0 })) }
   }
 
   static async createGift(data: GiftCreateInput): Promise<GiftDto> {
@@ -150,13 +130,14 @@ export class ApiPersonalCrmRepository {
       status: data.status,
       dateGivenOrReceived: data.dateGivenOrReceived ?? undefined,
     })
-    return normalizeGift(GiftSchema.parse(response))
+    const parsed = GiftSchema.parse(response)
+    return { ...parsed, status: parsed.status ?? "IDEA", estimatedValue: parsed.estimatedValue ?? 0 }
   }
 
   static async listDebts(params?: { contactId?: string } | string): Promise<{ data: DebtDto[] }> {
     const contactId = typeof params === "string" ? params : params?.contactId
     const response: unknown = await api.get<unknown>(`/api/personal-crm/debts${qs({ contactId })}`)
-    return { data: parseList(response, DebtSchema).map(normalizeDebt) }
+    return { data: parseList(response, DebtSchema).map((row) => ({ ...row, status: row.status ?? "UNPAID" })) }
   }
 
   static async createDebt(data: DebtCreateInput): Promise<DebtDto> {
@@ -168,7 +149,8 @@ export class ApiPersonalCrmRepository {
       status: data.status,
       dueDate: data.dueDate ?? undefined,
     })
-    return normalizeDebt(DebtSchema.parse(response))
+    const parsed = DebtSchema.parse(response)
+    return { ...parsed, status: parsed.status ?? "UNPAID" }
   }
 
   static async settleDebt(id: string): Promise<void> {
@@ -178,7 +160,7 @@ export class ApiPersonalCrmRepository {
   static async listReminders(params?: { contactId?: string } | string): Promise<{ data: ReminderDto[] }> {
     const contactId = typeof params === "string" ? params : params?.contactId
     const response: unknown = await api.get<unknown>(`/api/personal-crm/reminders${qs({ contactId })}`)
-    return { data: parseList(response, ReminderSchema).map(normalizeReminder) }
+    return { data: parseList(response, ReminderSchema).map((row) => ({ ...row, isActive: row.isActive ?? true, frequencyType: row.frequencyType ?? "DAILY", frequencyInterval: row.frequencyInterval ?? 1 })) }
   }
 
   static async createReminder(data: ReminderCreateInput): Promise<ReminderDto> {
@@ -191,7 +173,8 @@ export class ApiPersonalCrmRepository {
       nextDueDate: data.nextDueDate ?? undefined,
       isActive: data.isActive,
     })
-    return normalizeReminder(ReminderSchema.parse(response))
+    const parsed = ReminderSchema.parse(response)
+    return { ...parsed, isActive: parsed.isActive ?? true, frequencyType: parsed.frequencyType ?? "DAILY", frequencyInterval: parsed.frequencyInterval ?? 1 }
   }
 
   static async toggleReminder(id: string): Promise<void> {
