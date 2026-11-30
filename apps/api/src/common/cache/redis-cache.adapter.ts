@@ -34,12 +34,22 @@ export class RedisCacheAdapter implements OnModuleDestroy {
     this.redis = {
       get: (key) => client.get(key),
       setex: (key, seconds, value) => client.setex(key, seconds, value),
-      set: (key, value, ...args) => client.set(key, value, ...args.map(String)),
+      set: async (key, value, ...args) => {
+        const result: unknown = await client.call('SET', key, value, ...args.map(String))
+        if (result === 'OK' || result === null) return result
+        throw new TypeError('Redis SET returned an unexpected response')
+      },
       del: (...keys) => client.del(...keys),
-      scan: (cursor, ...args) => client.scan(cursor, ...args.map(String)),
+      scan: async (cursor, ...args) => {
+        const result: unknown = await client.call('SCAN', cursor, ...args.map(String))
+        if (!Array.isArray(result) || typeof result[0] !== 'string' || !Array.isArray(result[1]) || !result[1].every((key): key is string => typeof key === 'string')) {
+          throw new TypeError('Redis SCAN returned an invalid response')
+        }
+        return [result[0], result[1]]
+      },
       quit: () => client.quit(),
       eval: async (script, numberOfKeys, ...args) => {
-        const result: unknown = await client.eval(script, numberOfKeys, ...args)
+        const result: unknown = await client.call('EVAL', script, String(numberOfKeys), ...args)
         if (typeof result !== 'number') throw new TypeError('Redis lock release script returned a non-numeric result')
         return result
       },
