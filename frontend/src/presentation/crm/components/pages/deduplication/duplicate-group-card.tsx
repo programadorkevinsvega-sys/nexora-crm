@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import type { DuplicateGroup, DeduplicationEntityType } from '@crm/contracts'
 import { ApiDeduplicationRepository } from '@src/infrastructure/crm/repositories/deduplication/api-deduplication.repository'
 import { Merge, Check, User, Building, Clock, ArrowRight } from 'lucide-react'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 
 interface Props {
   group: DuplicateGroup
@@ -28,8 +29,8 @@ export function DuplicateGroupCard({ group, entityType, onMerged }: Props) {
         matchedByField: group.matchField,
       })
       onMerged()
-    } catch (err: any) {
-      alert(err.message || 'Error al fusionar registros')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al fusionar registros'))
     } finally {
       setLoading(false)
     }
