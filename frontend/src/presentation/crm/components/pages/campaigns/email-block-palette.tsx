@@ -3,12 +3,13 @@
 import React from "react"
 import { BlockType } from "./email-template-types"
 import { Type, Image as ImageIcon, MousePointerClick, MoveVertical, Minus, Plus } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 
 interface Props {
   onAddBlock: (type: BlockType) => void
 }
 
-const BLOCK_TYPES: { type: BlockType; label: string; icon: any; description: string }[] = [
+const BLOCK_TYPES: { type: BlockType; label: string; icon: LucideIcon; description: string }[] = [
   { type: "text", label: "Texto / Párrafo", icon: Type, description: "Títulos, párrafos y texto enriquecido" },
   { type: "image", label: "Imagen / Banner", icon: ImageIcon, description: "Fotografías, logos y banners" },
   { type: "button", label: "Botón CTA", icon: MousePointerClick, description: "Llamado a la acción con enlace" },
