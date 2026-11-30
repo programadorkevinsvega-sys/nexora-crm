@@ -8,11 +8,25 @@ import {
   userMemberInvitations,
   users as usersTable,
 } from '@crm/database'
-import { UserInvitation, UserInvitationStatus } from '../domain/entities/user-invitation.entity'
+import { UserInvitation } from '../domain/entities/user-invitation.entity'
+import type { UserInvitationStatus } from '../domain/entities/user-invitation.entity'
 import {
   PrepareInvitationAcceptance,
   UserInvitationRepository,
 } from '../domain/repositories/user-invitation.repository'
+
+type DatabaseTransaction = Parameters<Parameters<ReturnType<typeof getDb>['transaction']>[0]>[0]
+
+function parseInvitationStatus(value: string): UserInvitationStatus {
+  switch (value) {
+    case 'PENDING':
+    case 'ACCEPTING':
+    case 'ACCEPTED':
+    case 'REVOKED':
+    case 'EXPIRED': return value
+    default: throw new Error('Invalid persisted invitation status')
+  }
+}
 
 @Injectable()
 export class DrizzleUserInvitationRepository extends UserInvitationRepository {
@@ -20,7 +34,7 @@ export class DrizzleUserInvitationRepository extends UserInvitationRepository {
     return getDb()
   }
 
-  private toDomain(row: any): UserInvitation {
+  private toDomain(row: typeof userMemberInvitations.$inferSelect): UserInvitation {
     return new UserInvitation(
       row.id,
       row.tenantId,
@@ -28,7 +42,7 @@ export class DrizzleUserInvitationRepository extends UserInvitationRepository {
       row.roleId,
       row.invitedBy,
       row.tokenHash,
-      row.status as UserInvitationStatus,
+      parseInvitationStatus(row.status),
       row.expiresAt,
       row.acceptedAt,
       row.acceptedUserId,
@@ -38,7 +52,7 @@ export class DrizzleUserInvitationRepository extends UserInvitationRepository {
     )
   }
 
-  private async appendOutbox(tx: any, invitation: UserInvitation, eventType: string): Promise<void> {
+  private async appendOutbox(tx: DatabaseTransaction, invitation: UserInvitation, eventType: string): Promise<void> {
     const eventId = randomUUID()
     const occurredAt = new Date().toISOString()
     await tx.insert(outboxEvents).values({
