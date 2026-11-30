@@ -9,7 +9,6 @@ function isRecord(value: unknown): value is JsonObject {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-@Injectable()
 export interface OutboxNatsPublisher {
   publish(subject: string, payload: Record<string, unknown>): Promise<void>
   publishScheduled(payload: Record<string, unknown>, resumeAt: string, messageId: string): Promise<void>
@@ -30,6 +29,7 @@ export interface OutboxPublisherDatabase {
   }
 }
 
+@Injectable()
 export class OutboxPublisherService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OutboxPublisherService.name)
   private intervalId: ReturnType<typeof setInterval> | null = null
