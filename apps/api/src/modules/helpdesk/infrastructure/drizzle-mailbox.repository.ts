@@ -13,7 +13,7 @@ export class DrizzleMailboxRepository extends MailboxRepository {
 
   async findById(tenantId: string, id: string): Promise<HelpdeskMailbox | null> {
     const row = await this.db.query.helpdeskMailboxes.findFirst({
-      where: and(eq(mailboxesTable.tenantId, tenantId)!, eq(mailboxesTable.id, id)) as any,
+      where: and(eq(mailboxesTable.tenantId, tenantId), eq(mailboxesTable.id, id)),
     })
     return row ? MailboxMapper.toDomain(row) : null
   }
