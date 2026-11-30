@@ -79,7 +79,7 @@ export function EditCampaignPage() {
           </div>
           <div className="space-y-2">
             <label className="text-caption text-ash font-medium">Status</label>
-            <Select value={status} onChange={(e) => setStatus(parseCampaignStatus(e.target.value))>
+            <Select value={status} onChange={(e) => setStatus(parseCampaignStatus(e.target.value))}>
               <option value="PLANNED">Planned</option>
               <option value="ACTIVE">Active</option>
               <option value="COMPLETED">Completed</option>
