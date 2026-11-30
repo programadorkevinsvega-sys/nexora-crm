@@ -127,7 +127,7 @@ export type ZapierMakeConfig = z.infer<typeof ZapierMakeConfigSchema>
 
 export const SaveIntegrationSchema = z.object({
   provider: z.enum(INTEGRATION_PROVIDERS),
-  credentials: z.record(z.any()),
+  credentials: z.record(z.unknown()),
   isEnabled: z.boolean().default(true),
 })
 export type SaveIntegrationInput = z.infer<typeof SaveIntegrationSchema>
