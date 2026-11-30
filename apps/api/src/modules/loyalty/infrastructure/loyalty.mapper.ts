@@ -74,6 +74,7 @@ export class LoyaltyMapper {
   static toResponse(profile: LoyaltyProfile) {
     return {
       id: profile.id,
+      tenantId: profile.tenantId,
       contactId: profile.contactId,
       loyaltyPointsBalance: profile.loyaltyPointsBalance,
       tierLevel: profile.tierLevel,
