@@ -9,6 +9,7 @@ import { Card } from "@/src/presentation/crm/components/ui/Card"
 import { PageHeader } from "@/src/presentation/crm/components/common/PageHeader"
 import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useCreateTicket } from "@src/application/crm/di/hooks"
+import type { TicketCreateInput } from "@/src/domain/crm/support-tickets/ticket.entity"
 
 export function CreateTicketPage() {
   const router = useRouter()
@@ -16,8 +17,7 @@ export function CreateTicketPage() {
 
   const [subject, setSubject] = useState("")
   const [description, setDescription] = useState("")
-  const [priority, setPriority] = useState("MEDIUM")
-  const [channel, setChannel] = useState("PORTAL")
+  const [priority, setPriority] = useState<TicketCreateInput["priority"]>("MEDIUM")
 
   const { mutate: createTicket, isPending } = useCreateTicket()
 
@@ -73,12 +73,12 @@ export function CreateTicketPage() {
           <Button variant="ghost" onClick={() => router.back()}>Cancelar</Button>
           <Button
             onClick={() =>
-              createTicket(
-                { tenantId: tenantId!, subject, description, priority, channel } as any,
+              tenantId && createTicket(
+                { tenantId, subject, description, priority },
                 { onSuccess: () => router.push("/support/tickets") }
               )
             }
-            disabled={!subject || !description || isPending}
+            disabled={!tenantId || !subject || !description || isPending}
             className="bg-cyan-600 hover:bg-cyan-500 text-white"
           >
             {isPending ? "Creando..." : "Crear Ticket"}
