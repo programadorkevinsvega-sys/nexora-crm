@@ -56,6 +56,7 @@ export interface PipelineUpdateInput {
 
 export interface PipelineBoard {
   id: string
+  tenantId: string
   name: string
   createdAt: string
   stages: Array<{
