@@ -74,7 +74,7 @@ export class HelpdeskConversation {
     )
   }
 
-  private clone(overrides: Partial<Record<keyof HelpdeskConversation, any>>): HelpdeskConversation {
+  private clone(overrides: Partial<HelpdeskConversation>): HelpdeskConversation {
     return new HelpdeskConversation(
       overrides.id ?? this.id,
       overrides.tenantId ?? this.tenantId,
