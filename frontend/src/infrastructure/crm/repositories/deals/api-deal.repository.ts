@@ -76,6 +76,9 @@ export const ApiDealRepository = {
   async move(id: string, stageId: string): Promise<Deal> {
     return api.put<Deal>(`/api/pipelines/deals/${id}/move`, { stageId })
   },
+  async moveToStage(id: string, stageId: string): Promise<Deal> {
+    return this.move(id, stageId)
+  },
   async win(id: string): Promise<Deal> {
     return api.put<Deal>(`/api/pipelines/deals/${id}/win`, {})
   },
