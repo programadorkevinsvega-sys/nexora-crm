@@ -1,130 +1,154 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common'
 import Redis from 'ioredis'
-import { ICachePort } from '@crm/shared'
+import { randomUUID } from 'node:crypto'
+import type { ICachePort } from '@crm/shared'
+
+export interface RedisClient {
+  get(key: string): Promise<string | null>
+  setex(key: string, seconds: number, value: string): Promise<string>
+  set(key: string, value: string, ...args: Array<string | number>): Promise<string | null>
+  del(...keys: string[]): Promise<number>
+  scan(cursor: string, ...args: Array<string | number>): Promise<[string, string[]]>
+  quit(): Promise<string>
+  eval(script: string, numberOfKeys: number, ...args: string[]): Promise<number>
+  on(event: 'ready', listener: () => void): unknown
+}
 
 @Injectable()
-export class RedisCacheAdapter extends ICachePort implements OnModuleInit, OnModuleDestroy {
+export class RedisCacheAdapter implements ICachePort, OnModuleDestroy {
   private readonly logger = new Logger(RedisCacheAdapter.name)
-  private redis: Redis | null = null
-  private redisReady = false
+  private readonly redis: RedisClient
+  private redisReady: boolean
+  private readonly lockTokens = new Map<string, string>()
 
-  async onModuleInit(): Promise<void> {
-    const redisUrl = process.env.REDIS_URL
-    if (!redisUrl) {
-      this.logger.warn('REDIS_URL not configured. Cache operates in no-op fallback mode.')
+  constructor(redisClient?: RedisClient) {
+    if (redisClient) {
+      this.redis = redisClient
+      this.redisReady = true
       return
     }
 
-    try {
-      this.redis = new Redis(redisUrl, {
-        lazyConnect: true,
-        enableOfflineQueue: false,
-        maxRetriesPerRequest: 2,
-      })
-
-      this.redis.on('ready', () => {
-        this.redisReady = true
-        this.logger.log('Connected to Redis')
-      })
-
-      this.redis.on('error', (err: Error) => {
-        this.redisReady = false
-        this.logger.warn(`Redis connection error: ${err.message}`)
-      })
-
-      await this.redis.connect()
-    } catch (err) {
-      this.redisReady = false
-      this.logger.warn(`Failed initial Redis connection: ${(err as Error).message}`)
+    const client = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
+      maxRetriesPerRequest: 3,
+      retryStrategy: (times) => Math.min(times * 100, 3000),
+    })
+    this.redis = {
+      get: (key) => client.get(key),
+      setex: (key, seconds, value) => client.setex(key, seconds, value),
+      set: async (key, value, ...args) => {
+        const result: unknown = await client.call('SET', key, value, ...args.map(String))
+        if (result === 'OK' || result === null) return result
+        throw new TypeError('Redis SET returned an unexpected response')
+      },
+      del: (...keys) => client.del(...keys),
+      scan: async (cursor, ...args) => {
+        const result: unknown = await client.call('SCAN', cursor, ...args.map(String))
+        if (!Array.isArray(result) || typeof result[0] !== 'string' || !Array.isArray(result[1]) || !result[1].every((key): key is string => typeof key === 'string')) {
+          throw new TypeError('Redis SCAN returned an invalid response')
+        }
+        return [result[0], result[1]]
+      },
+      quit: () => client.quit(),
+      eval: async (script, numberOfKeys, ...args) => {
+        const result: unknown = await client.call('EVAL', script, String(numberOfKeys), ...args)
+        if (typeof result !== 'number') throw new TypeError('Redis lock release script returned a non-numeric result')
+        return result
+      },
+      on: (event, listener) => client.on(event, listener),
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    if (this.redis) {
-      try {
-        await this.redis.quit()
-      } catch {
-        this.redis.disconnect()
-      }
-    }
+    this.redisReady = false
+    this.redis.on('ready', () => {
+      this.redisReady = true
+      this.logger.log('Redis cache connected')
+    })
   }
 
   async get<T>(key: string): Promise<T | null> {
-    if (!this.isReady()) return null
+    if (!this.redisReady) return null
     try {
-      const raw = await this.redis!.get(key)
-      if (!raw) return null
-      return JSON.parse(raw) as T
-    } catch {
+      const value = await this.redis.get(key)
+      return value ? JSON.parse(value) as T : null
+    } catch (error) {
+      this.logger.error(`Redis GET failed for key ${key}`, error instanceof Error ? error.stack : undefined)
       return null
     }
   }
 
-  async set<T>(key: string, value: T, ttlSeconds: number = 300): Promise<void> {
-    if (!this.isReady()) return
+  async set(key: string, value: unknown, ttlSeconds = 300): Promise<void> {
+    if (!this.redisReady) return
     try {
-      const serialized = JSON.stringify(value)
-      await this.redis!.setex(key, ttlSeconds, serialized)
-    } catch (err) {
-      this.logger.warn(`Failed to set cache key "${key}": ${(err as Error).message}`)
+      await this.redis.setex(key, ttlSeconds, JSON.stringify(value))
+    } catch (error) {
+      this.logger.error(`Redis SET failed for key ${key}`, error instanceof Error ? error.stack : undefined)
     }
   }
 
   async delete(key: string): Promise<void> {
-    if (!this.isReady()) return
+    if (!this.redisReady) return
     try {
-      await this.redis!.del(key)
-    } catch (err) {
-      this.logger.warn(`Failed to delete cache key "${key}": ${(err as Error).message}`)
+      await this.redis.del(key)
+    } catch (error) {
+      this.logger.error(`Redis DEL failed for key ${key}`, error instanceof Error ? error.stack : undefined)
     }
   }
 
-  async deletePattern(pattern: string): Promise<void> {
-    if (!this.isReady()) return
+  async deleteByPattern(pattern: string): Promise<void> {
+    if (!this.redisReady) return
     try {
       let cursor = '0'
       do {
-        const [nextCursor, keys] = await this.redis!.scan(cursor, 'MATCH', `*${pattern}*`, 'COUNT', 100)
+        const [nextCursor, keys] = await this.redis.scan(cursor, 'MATCH', pattern, 'COUNT', 100)
         cursor = nextCursor
-        if (keys.length > 0) {
-          await this.redis!.del(...keys)
-        }
+        if (keys.length > 0) await this.redis.del(...keys)
       } while (cursor !== '0')
-    } catch (err) {
-      this.logger.warn(`Failed to delete pattern "${pattern}": ${(err as Error).message}`)
+    } catch (error) {
+      this.logger.error(`Redis SCAN/DEL failed for pattern ${pattern}`, error instanceof Error ? error.stack : undefined)
     }
   }
 
-  async acquireLock(resource: string, ttlMs: number = 5000): Promise<boolean> {
-    if (!this.isReady()) return true
+  async deletePattern(resource: string): Promise<void> {
+    await this.deleteByPattern(`crm:${resource}:*`)
+  }
+
+  async acquireLock(resource: string, ttlMilliseconds: number): Promise<boolean> {
+    if (!this.redisReady) return false
+    if (!Number.isInteger(ttlMilliseconds) || ttlMilliseconds <= 0) {
+      throw new RangeError('Lock TTL must be a positive integer')
+    }
+    const key = `lock:${resource}`
+    const token = randomUUID()
     try {
-      const lockKey = `lock:${resource}`
-      const result = await this.redis!.set(lockKey, 'locked', 'PX', ttlMs, 'NX')
-      return result === 'OK'
-    } catch {
+      const result = await this.redis.set(key, token, 'PX', ttlMilliseconds, 'NX')
+      if (result !== 'OK') return false
+      this.lockTokens.set(key, token)
       return true
+    } catch (error) {
+      this.logger.error(`Redis lock acquisition failed for key ${key}`, error instanceof Error ? error.stack : undefined)
+      return false
     }
   }
 
   async releaseLock(resource: string): Promise<void> {
-    if (!this.isReady()) return
+    const key = `lock:${resource}`
+    const token = this.lockTokens.get(key)
+    if (!token || !this.redisReady) return
+    const releaseScript = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end"
     try {
-      await this.redis!.del(`lock:${resource}`)
-    } catch (err) {
-      this.logger.warn(`Failed to release lock "${resource}": ${(err as Error).message}`)
+      await this.redis.eval(releaseScript, 1, key, token)
+    } finally {
+      this.lockTokens.delete(key)
     }
   }
 
-  async getOrSet<T>(key: string, factory: () => Promise<T>, ttlSeconds: number = 300): Promise<T> {
+  async getOrSet<T>(key: string, factory: () => Promise<T>, ttlSeconds = 300): Promise<T> {
     const cached = await this.get<T>(key)
     if (cached !== null) return cached
-
-    const fresh = await factory()
-    await this.set(key, fresh, ttlSeconds)
-    return fresh
+    const value = await factory()
+    await this.set(key, value, ttlSeconds)
+    return value
   }
 
-  private isReady(): boolean {
-    return this.redisReady && this.redis !== null
+  async onModuleDestroy(): Promise<void> {
+    await this.redis.quit()
   }
 }

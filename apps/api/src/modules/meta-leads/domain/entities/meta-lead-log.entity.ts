@@ -11,7 +11,7 @@ export class MetaLeadLog {
     readonly campaignName: string | null,
     readonly contactId: string | null,
     readonly dealId: string | null,
-    readonly leadData: Record<string, any>,
+    readonly leadData: Record<string, unknown>,
     readonly status: string,
     readonly errorMessage: string | null,
     readonly receivedAt: Date,
@@ -28,7 +28,7 @@ export class MetaLeadLog {
     campaignName?: string | null
     contactId?: string | null
     dealId?: string | null
-    leadData?: Record<string, any>
+    leadData?: Record<string, unknown>
     status?: string
     errorMessage?: string | null
   }): MetaLeadLog {

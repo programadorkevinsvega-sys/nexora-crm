@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { ApiCommissionsRepository } from '@src/infrastructure/crm/repositories/commissions/api-commissions.repository'
 import type { CommissionCalculationModel } from '@crm/contracts'
 import { X, Award, Sparkles } from 'lucide-react'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 
 interface Props {
   onClose: () => void
@@ -38,8 +39,8 @@ export function CreateCommissionPlanModal({ onClose, onCreated }: Props) {
       })
       onCreated()
       onClose()
-    } catch (err: any) {
-      alert(err.message || 'Error al crear plan de comisiones')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al crear plan de comisiones'))
     } finally {
       setLoading(false)
     }

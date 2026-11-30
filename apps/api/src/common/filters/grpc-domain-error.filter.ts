@@ -6,7 +6,7 @@ import { DomainError, NotFoundError, ConflictError, UnauthorizedError, Forbidden
 
 @Catch(DomainError)
 export class GrpcDomainErrorFilter implements RpcExceptionFilter<DomainError> {
-  catch(exception: DomainError): Observable<any> {
+  catch(exception: DomainError): Observable<never> {
     let code = GrpcStatus.UNKNOWN
     if (exception instanceof NotFoundError) code = GrpcStatus.NOT_FOUND
     else if (exception instanceof ConflictError) code = GrpcStatus.ALREADY_EXISTS

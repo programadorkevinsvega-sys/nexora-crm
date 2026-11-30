@@ -13,7 +13,7 @@ export class DrizzleReplyRepository extends ReplyRepository {
 
   async findByTicketId(tenantId: string, ticketId: string): Promise<TicketReply[]> {
     const rows = await this.db.query.ticketReplies.findMany({
-      where: and(eq(ticketRepliesTable.tenantId, tenantId)!, eq(ticketRepliesTable.ticketId, ticketId)) as any,
+      where: and(eq(ticketRepliesTable.tenantId, tenantId), eq(ticketRepliesTable.ticketId, ticketId)),
       orderBy: [asc(ticketRepliesTable.createdAt)],
     })
     return rows.map(SupportTicketMapper.replyToDomain)

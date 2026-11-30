@@ -13,7 +13,7 @@ export class DrizzleTaskRepository extends TaskRepository {
 
   async findById(tenantId: string, id: string): Promise<Task | null> {
     const row = await this.db.query.tasks.findFirst({
-      where: and(eq(tasksTable.tenantId, tenantId)!, eq(tasksTable.id, id)) as any,
+      where: and(eq(tasksTable.tenantId, tenantId), eq(tasksTable.id, id)),
     })
     return row ? TaskMapper.toDomain(row) : null
   }
@@ -29,7 +29,7 @@ export class DrizzleTaskRepository extends TaskRepository {
     if (filter.isCompleted !== undefined) conditions.push(eq(tasksTable.isCompleted, filter.isCompleted))
 
     const rows = await this.db.query.tasks.findMany({
-      where: and(...conditions.filter(Boolean)!) as any,
+      where: and(...conditions),
       limit: filter.limit + 1,
       orderBy: [asc(tasksTable.createdAt), asc(tasksTable.id)],
     })

@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { AuthService } from "@src/infrastructure/auth/auth.service"
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 import { ThemeToggle } from "@/src/presentation/crm/components/common/theme-toggle"
 import { Building2, User, Mail, Lock, CheckCircle2, AlertTriangle, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
@@ -28,8 +29,8 @@ export function RegisterPage() {
       setTimeout(() => {
         router.push("/crm")
       }, 1000)
-    } catch (err: any) {
-      setError(err?.message || "Ocurrió un error al registrar el usuario")
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Ocurrió un error al registrar el usuario"))
     } finally {
       setIsSubmitting(false)
     }

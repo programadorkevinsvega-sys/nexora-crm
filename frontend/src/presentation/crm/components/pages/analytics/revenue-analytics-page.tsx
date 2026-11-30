@@ -1,20 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import {
-  TrendingUp,
-  DollarSign,
-  Filter,
-  BarChart3,
-  Users,
-  Percent,
-  Calendar,
-  Zap,
-  ArrowDownRight,
-  ArrowUpRight,
-  Sparkles,
-  RefreshCw,
-} from "lucide-react"
+import { TrendingUp, DollarSign, Filter, Users, Zap, ArrowDownRight, ArrowUpRight, Sparkles, RefreshCw } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { Card } from "@/src/presentation/crm/components/ui/Card"
 import { Badge } from "@/src/presentation/crm/components/ui/Badge"
@@ -23,8 +11,17 @@ import { ApiAnalyticsRepository } from "@/src/infrastructure/crm/repositories/an
 import { ForecastingTab } from "./forecasting-tab"
 import type { RevenueMetrics, FunnelMetrics, CohortMetrics } from "@crm/contracts"
 
+type RevenueTab = "REVENUE" | "FUNNEL" | "COHORTS" | "FORECAST"
+
+const REVENUE_TABS: Array<{ id: RevenueTab; label: string; icon: LucideIcon }> = [
+  { id: "REVENUE", label: "💵 Ingresos & Métricas SaaS", icon: DollarSign },
+  { id: "FUNNEL", label: "🔻 Funnels de Conversión & Abandono", icon: Filter },
+  { id: "COHORTS", label: "👥 Matriz de Cohortes de Retención", icon: Users },
+  { id: "FORECAST", label: "🔮 Forecasting Predictivo (3M/6M)", icon: Sparkles },
+]
+
 export function RevenueAnalyticsPage() {
-  const [activeTab, setActiveTab] = useState<"REVENUE" | "FUNNEL" | "COHORTS" | "FORECAST">("REVENUE")
+  const [activeTab, setActiveTab] = useState<RevenueTab>("REVENUE")
   const [revenue, setRevenue] = useState<RevenueMetrics | null>(null)
   const [funnel, setFunnel] = useState<FunnelMetrics | null>(null)
   const [cohorts, setCohorts] = useState<CohortMetrics | null>(null)
@@ -86,12 +83,7 @@ export function RevenueAnalyticsPage() {
 
       {/* Tabs */}
       <div className="flex gap-2 border-b pb-2">
-        {[
-          { id: "REVENUE", label: "💵 Ingresos & Métricas SaaS", icon: DollarSign },
-          { id: "FUNNEL", label: "🔻 Funnels de Conversión & Abandono", icon: Filter },
-          { id: "COHORTS", label: "👥 Matriz de Cohortes de Retención", icon: Users },
-          { id: "FORECAST", label: "🔮 Forecasting Predictivo (3M/6M)", icon: Sparkles },
-        ].map((tab) => {
+        {REVENUE_TABS.map((tab) => {
           const Icon = tab.icon
           return (
             <Button
@@ -99,7 +91,7 @@ export function RevenueAnalyticsPage() {
               size="sm"
               variant={activeTab === tab.id ? "default" : "outline"}
               className="text-xs"
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
             >
               <Icon className="h-3.5 w-3.5 mr-1.5" />
               {tab.label}

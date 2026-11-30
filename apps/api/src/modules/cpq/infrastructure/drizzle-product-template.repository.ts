@@ -72,7 +72,7 @@ export class DrizzleProductTemplateRepository extends ProductTemplateRepository 
       .where(and(eq(productTemplates.tenantId, tenantId), eq(productTemplates.id, id)))
   }
 
-  private mapToDomain(row: any): ProductTemplate {
+  private mapToDomain(row: typeof productTemplates.$inferSelect): ProductTemplate {
     return new ProductTemplate(
       row.id,
       row.tenantId,

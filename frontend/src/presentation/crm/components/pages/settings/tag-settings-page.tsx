@@ -9,9 +9,9 @@ import { useTagsList } from "@src/application/crm/di/hooks"
 
 export function TagsPage() {
   const { tenantId } = useAuth()
-  const tid = tenantId || "00000000-0000-0000-0000-000000000001"
-  const { data, isLoading, isError, error } = useTagsList({ tenantId: tid })
+  const { data, isLoading, isError, error } = useTagsList({ tenantId: tenantId ?? undefined })
 
+  if (!tenantId) return <Skeleton className="h-64" />
   if (isError) return <ErrorState message={error?.message} />
 
   return (

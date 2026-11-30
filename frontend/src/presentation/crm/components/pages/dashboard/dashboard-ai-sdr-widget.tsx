@@ -1,11 +1,12 @@
 'use client'
 
 import React from 'react'
+import type { Contact } from '@/src/domain/crm/contacts/contact.entity'
 import Link from 'next/link'
 import { Sparkles, MessageSquare, ArrowUpRight, Zap, Bot, Plus } from 'lucide-react'
 
 interface Props {
-  contacts: any[]
+  contacts: Contact[]
   loading?: boolean
 }
 
@@ -20,7 +21,7 @@ export function DashboardAiSdrWidget({ contacts, loading }: Props) {
       id: c.id,
       name: fullName,
       channel,
-      company: c.companyName || c.email?.split('@')[1] || 'Empresa B2B',
+      company: c.companyId || c.email?.split('@')[1] || 'Empresa B2B',
       bantScore,
       classification,
       assignedTo: 'Asignación Automática',

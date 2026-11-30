@@ -5,6 +5,7 @@ import { Modal } from '@/src/presentation/crm/components/ui/Modal'
 import { Button } from '@/src/presentation/crm/components/ui/Button'
 import { Input } from '@/src/presentation/crm/components/ui/Input'
 import { ApiIntegrationsRepository } from '@/src/infrastructure/crm/repositories/integrations/api-integrations.repository'
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 import { Send, AlertCircle, CheckCircle2 } from 'lucide-react'
 
 interface Props {
@@ -38,8 +39,8 @@ export function TelegramConfigModal({ open, onClose, onSuccess }: Props) {
     try {
       const res = await ApiIntegrationsRepository.testIntegration('TELEGRAM_BOT', testChatId || 'test')
       setTestResult(res)
-    } catch (err: any) {
-      setTestResult({ success: false, message: err.message || 'Error validando Bot de Telegram' })
+    } catch (err: unknown) {
+      setTestResult({ success: false, message: getErrorMessage(err, 'Error validando Bot de Telegram') })
     } finally {
       setTesting(false)
     }

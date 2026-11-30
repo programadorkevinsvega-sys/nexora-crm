@@ -12,13 +12,14 @@ import { TagsSettingsTab } from './tags-settings-tab'
 import { AuditLogsPage } from '../audit/audit-logs-page'
 import { Building2, User, Users, Shield, Bell, CreditCard, Blocks, Tag, Code2, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
+import type { LucideIcon } from 'lucide-react'
 
 type SettingsSection = 'org' | 'profile' | 'team' | 'security' | 'notifications' | 'billing' | 'integrations' | 'tags' | 'audit'
 
 export function SettingsHubPage() {
   const [activeSection, setActiveSection] = useState<SettingsSection>('org')
 
-  const navItems: { id: SettingsSection; label: string; icon: any; desc: string }[] = [
+  const navItems: { id: SettingsSection; label: string; icon: LucideIcon; desc: string }[] = [
     { id: 'org', label: 'Organización', icon: Building2, desc: 'Empresa, moneda y zona horaria' },
     { id: 'profile', label: 'Mi Perfil', icon: User, desc: 'Datos personales y firma de email' },
     { id: 'team', label: 'Equipo & Roles', icon: Users, desc: 'Miembros, permisos y RBAC' },

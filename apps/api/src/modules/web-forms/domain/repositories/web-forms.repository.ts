@@ -5,7 +5,7 @@ export interface WebFormSubmissionRecord {
   tenantId: string
   formId: string
   contactId: string | null
-  payloadJson: Record<string, any>
+  payloadJson: Record<string, unknown>
   ipAddress: string | null
   userAgent: string | null
   submittedAt: Date

@@ -3,11 +3,23 @@
 import React, { useState } from 'react'
 import { ApiBiRepository } from '@src/infrastructure/crm/repositories/bi/api-bi.repository'
 import type { BiReportCategory } from '@crm/contracts'
-import { X, BarChart3, Link as LinkIcon, Sparkles } from 'lucide-react'
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
+import { X, BarChart3, Sparkles } from 'lucide-react'
 
 interface Props {
   onClose: () => void
   onCreated: () => void
+}
+
+function parseBiReportCategory(value: string): BiReportCategory {
+  switch (value) {
+    case "SALES":
+    case "EXECUTIVE":
+    case "MARKETING":
+    case "SUPPORT":
+    case "FINANCE": return value
+    default: return "SALES"
+  }
 }
 
 export function CreateBiReportModal({ onClose, onCreated }: Props) {
@@ -34,8 +46,8 @@ export function CreateBiReportModal({ onClose, onCreated }: Props) {
       })
       onCreated()
       onClose()
-    } catch (err: any) {
-      alert(err.message || 'Error al conectar el reporte de Power BI')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al conectar el reporte de Power BI'))
     } finally {
       setLoading(false)
     }
@@ -76,7 +88,7 @@ export function CreateBiReportModal({ onClose, onCreated }: Props) {
             <label className="font-bold text-foreground block mb-1">Categoría</label>
             <select
               value={category}
-              onChange={(e) => setCategory(e.target.value as BiReportCategory)}
+              onChange={(e) => setCategory(parseBiReportCategory(e.target.value))}
               className="w-full px-3 py-2 rounded-lg border bg-background text-foreground"
             >
               <option value="SALES">💼 Ventas & Pipeline</option>

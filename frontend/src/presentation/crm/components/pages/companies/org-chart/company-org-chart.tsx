@@ -22,7 +22,7 @@ interface CompanyOrgChartProps {
 
 export function CompanyOrgChart({ companyId, companyName }: CompanyOrgChartProps) {
   const { data: contactsResult, isLoading, refetch } = useContactsList({ companyId, limit: 100 })
-  const contacts: Contact[] = (contactsResult as any)?.items || (contactsResult as any)?.data || (Array.isArray(contactsResult) ? contactsResult : [])
+  const contacts: Contact[] = contactsResult?.data ?? []
 
   const [zoom, setZoom] = useState<number>(1)
   const [searchQuery, setSearchQuery] = useState<string>("")
@@ -38,7 +38,8 @@ export function CompanyOrgChart({ companyId, companyName }: CompanyOrgChartProps
   const departments = useMemo(() => {
     const set = new Set<string>()
     contacts.forEach((c) => {
-      if (c.metadata?.department) set.add(c.metadata.department)
+      const department = c.metadata?.department
+      if (typeof department === "string" && department.length > 0) set.add(department)
     })
     return Array.from(set)
   }, [contacts])

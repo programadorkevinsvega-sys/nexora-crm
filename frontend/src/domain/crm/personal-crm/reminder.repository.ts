@@ -5,5 +5,5 @@ import type { Reminder, ReminderCreateInput } from "./reminder.entity"
 export interface ReminderRepository {
   listByContactId(contactId: string, pagination?: Pagination): Promise<PaginatedResult<Reminder>>
   create(data: ReminderCreateInput): Promise<Reminder>
-  toggle(id: string): Promise<Reminder>
+  toggle(id: string): Promise<void>
 }

@@ -14,8 +14,8 @@ import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { Badge } from "@/src/presentation/crm/components/ui/Badge"
 import { ErrorState } from "@/src/presentation/components/error-state"
 import { FormInput } from "@/src/presentation/crm/components/ui/FormField"
-import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useSegmentsList, useCreateSegment } from "@src/application/crm/di/hooks"
+import { useAuth } from "@/src/presentation/hooks/use-auth"
 
 const segmentSchema = z.object({
   name: z.string().min(1, "Name is required").max(100),
@@ -25,17 +25,17 @@ const segmentSchema = z.object({
 type SegmentFormData = z.infer<typeof segmentSchema>
 
 export function SegmentListPage() {
-  const { tenantId } = useAuth()
   const [showCreate, setShowCreate] = useState(false)
+  const { tenantId } = useAuth()
   const { register, handleSubmit, reset, formState: { errors } } = useForm<SegmentFormData>({
     resolver: zodResolver(segmentSchema),
   })
 
-  const { data, isLoading, isError, error } = useSegmentsList({ tenantId: tenantId! })
+  const { data, isLoading, isError, error } = useSegmentsList()
+  const segments = data?.data ?? []
 
   const { mutate: createSegment, isPending } = useCreateSegment()
 
-  if (!tenantId) return <Skeleton className="h-96" />
   if (isError) return <ErrorState message={error?.message} />
 
   return (
@@ -53,9 +53,9 @@ export function SegmentListPage() {
 
       {isLoading ? (
         <Skeleton className="h-64" />
-      ) : (Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : []).length > 0 ? (
+      ) : segments.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {(Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : []).map((segment: any) => (
+          {segments.map((segment) => (
             <Card key={segment.id} className="p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-body font-sans font-semibold text-paper">{segment.name}</h3>
@@ -72,10 +72,13 @@ export function SegmentListPage() {
       )}
 
       <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Create Segment">
-        <form onSubmit={handleSubmit((data) => createSegment(
-          { tenantId: tenantId!, name: data.name, description: data.description || null },
-          { onSuccess: () => { setShowCreate(false); reset() } }
-        ))} className="space-y-4">
+        <form onSubmit={handleSubmit((data) => {
+          if (!tenantId) return
+          createSegment(
+            { tenantId, name: data.name, description: data.description || null },
+            { onSuccess: () => { setShowCreate(false); reset() } },
+          )
+        })} className="space-y-4">
           <FormInput
             label="Name"
             registration={register("name")}
@@ -91,7 +94,7 @@ export function SegmentListPage() {
           />
           <div className="flex justify-end gap-3">
             <Button variant="ghost" type="button" onClick={() => setShowCreate(false)}>Cancel</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending || !tenantId}>
               {isPending ? "Creating..." : "Create"}
             </Button>
           </div>

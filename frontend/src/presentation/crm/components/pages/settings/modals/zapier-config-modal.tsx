@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { Zap, X, Check } from "lucide-react"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { ApiIntegrationsRepository } from "@/src/infrastructure/crm/repositories/integrations/api-integrations.repository"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 interface ZapierConfigModalProps {
   open: boolean
@@ -34,8 +35,8 @@ export function ZapierConfigModal({ open, onClose, onSuccess }: ZapierConfigModa
       })
       onSuccess()
       onClose()
-    } catch (err: any) {
-      setError(err?.message || "Error al guardar")
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Error al guardar"))
     } finally {
       setSaving(false)
     }

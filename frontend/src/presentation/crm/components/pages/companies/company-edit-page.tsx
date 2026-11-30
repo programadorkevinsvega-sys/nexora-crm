@@ -35,6 +35,26 @@ const companySchema = z.object({
 
 type CompanyFormData = z.infer<typeof companySchema>
 
+function toLifecycleStage(value: string | null): CompanyFormData["lifecycleStage"] {
+  switch (value) {
+    case "LEAD": return "LEAD"
+    case "PROSPECT": return "PROSPECT"
+    case "CUSTOMER": return "CUSTOMER"
+    case "CHURNED": return "CHURNED"
+    case "PARTNER": return "PARTNER"
+    default: return "PROSPECT"
+  }
+}
+
+function toCompanyTier(value: string | null): CompanyFormData["tier"] {
+  switch (value) {
+    case "TIER_1_VIP": return "TIER_1_VIP"
+    case "TIER_2": return "TIER_2"
+    case "TIER_3": return "TIER_3"
+    default: return "TIER_2"
+  }
+}
+
 export function EditCompanyPage() {
   const params = useParams()
   const router = useRouter()
@@ -63,8 +83,8 @@ export function EditCompanyPage() {
       setValue("numberOfEmployees", company.numberOfEmployees ?? null)
       setValue("annualRevenue", company.annualRevenue != null ? Number(company.annualRevenue) : null)
       setValue("linkedinUrl", company.linkedinUrl ?? "")
-      setValue("lifecycleStage", (company.lifecycleStage as any) ?? "PROSPECT")
-      setValue("tier", (company.tier as any) ?? "TIER_2")
+      setValue("lifecycleStage", toLifecycleStage(company.lifecycleStage))
+      setValue("tier", toCompanyTier(company.tier))
       setValue("healthScore", company.healthScore ?? 100)
       setValue("description", company.description ?? "")
     }

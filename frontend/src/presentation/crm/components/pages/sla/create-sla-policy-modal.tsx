@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { ApiSlaRepository } from '@src/infrastructure/crm/repositories/sla/api-sla.repository'
 import type { SlaPriority } from '@crm/contracts'
 import { X, Clock, Sparkles, ShieldAlert } from 'lucide-react'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 
 interface Props {
   onClose: () => void
@@ -38,8 +39,8 @@ export function CreateSlaPolicyModal({ onClose, onCreated }: Props) {
       })
       onCreated()
       onClose()
-    } catch (err: any) {
-      alert(err.message || 'Error al crear política de SLA')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al crear política de SLA'))
     } finally {
       setLoading(false)
     }

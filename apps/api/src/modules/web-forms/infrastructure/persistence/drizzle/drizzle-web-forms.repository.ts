@@ -125,7 +125,7 @@ export class DrizzleWebFormsRepository implements WebFormsRepository {
       tenantId: r.tenantId,
       formId: r.formId,
       contactId: r.contactId,
-      payloadJson: r.payloadJson as Record<string, any>,
+      payloadJson: r.payloadJson !== null && typeof r.payloadJson === 'object' && !Array.isArray(r.payloadJson) ? Object.fromEntries(Object.entries(r.payloadJson)) : {},
       ipAddress: r.ipAddress,
       userAgent: r.userAgent,
       submittedAt: r.submittedAt,

@@ -5,6 +5,7 @@ import { Modal } from '@/src/presentation/crm/components/ui/Modal'
 import { Button } from '@/src/presentation/crm/components/ui/Button'
 import { Input } from '@/src/presentation/crm/components/ui/Input'
 import { ApiIntegrationsRepository } from '@/src/infrastructure/crm/repositories/integrations/api-integrations.repository'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 import { Send, AlertCircle, CheckCircle2 } from 'lucide-react'
 
 interface Props {
@@ -53,6 +54,13 @@ export function SmtpConfigModal({ open, onClose, onSuccess }: Props) {
     }
   }
 
+  const providers: Array<{ id: EmailProviderType; label: string }> = [
+    { id: 'RESEND', label: 'Resend (API)' },
+    { id: 'GMAIL', label: 'Gmail (App)' },
+    { id: 'SENDGRID', label: 'SendGrid' },
+    { id: 'CUSTOM_SMTP', label: 'SMTP Propio' },
+  ]
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -80,8 +88,8 @@ export function SmtpConfigModal({ open, onClose, onSuccess }: Props) {
     try {
       const res = await ApiIntegrationsRepository.testIntegration('SMTP_EMAIL', testEmail)
       setTestResult(res)
-    } catch (err: any) {
-      setTestResult({ success: false, message: err.message || 'Error probando correo' })
+    } catch (err: unknown) {
+      setTestResult({ success: false, message: getErrorMessage(err, 'Error probando correo') })
     } finally {
       setTesting(false)
     }
@@ -93,16 +101,11 @@ export function SmtpConfigModal({ open, onClose, onSuccess }: Props) {
         <div>
           <label className="text-ash mb-1 block font-medium">Servicio de Correo</label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {[
-              { id: 'RESEND', label: 'Resend (API)' },
-              { id: 'GMAIL', label: 'Gmail (App)' },
-              { id: 'SENDGRID', label: 'SendGrid' },
-              { id: 'CUSTOM_SMTP', label: 'SMTP Propio' },
-            ].map((p) => (
+            {providers.map((p) => (
               <button
                 key={p.id}
                 type="button"
-                onClick={() => handleProviderChange(p.id as any)}
+                onClick={() => handleProviderChange(p.id)}
                 className={`py-1.5 px-2 rounded-lg border text-center font-medium transition-colors text-[11px] ${
                   providerType === p.id ? 'border-signal-blue bg-signal-blue/10 text-signal-blue' : 'border-steel bg-obsidian text-ash hover:text-paper'
                 }`}

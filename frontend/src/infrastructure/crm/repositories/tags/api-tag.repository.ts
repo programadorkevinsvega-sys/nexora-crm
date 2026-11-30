@@ -1,7 +1,10 @@
 import { api, qs } from "../../api/api-client"
 import type { PaginatedResult } from "@/src/domain/crm/common/results/paginated-result"
+import type { Pagination } from "@/src/domain/crm/common/value-objects/Pagination"
+import { Tag as DomainTag, type TagCreateInput, type TagUpdateInput } from "@/src/domain/crm/tags/tag.entity"
+import type { TagFilters } from "@/src/domain/crm/tags/tag.repository"
 
-export interface Tag {
+interface TagResponse {
   id: string
   tenantId: string
   name: string
@@ -10,30 +13,34 @@ export interface Tag {
   updatedAt: string
 }
 
-export interface TagCreateInput {
-  tenantId: string
-  name: string
-  color?: string | null
-}
+export type Tag = DomainTag
 
-export interface TagUpdateInput {
-  name?: string
-  color?: string | null
+function toDomainTag(response: TagResponse): DomainTag {
+  return DomainTag.create({
+    tenantId: response.tenantId,
+    name: response.name,
+    color: response.color ?? "#E2E8F0",
+  }, response.id, response.createdAt, response.updatedAt)
 }
 
 export const ApiTagRepository = {
-  async list(filters: { tenantId?: string; search?: string; cursor?: string; limit?: number } = {}, pagination?: { cursor?: string; limit?: number }): Promise<PaginatedResult<Tag>> {
-    const params = { ...filters, cursor: pagination?.cursor ?? undefined, limit: pagination?.limit ?? 20 }
-    return api.get<PaginatedResult<Tag>>(`/api/tags${qs(params)}`)
+  async list(filters: TagFilters = {}, pagination?: Pagination): Promise<PaginatedResult<DomainTag>> {
+    const params = {
+      ...filters,
+      cursor: pagination?.cursor ?? filters.cursor,
+      limit: pagination?.limit ?? filters.limit ?? 20,
+    }
+    const response = await api.get<PaginatedResult<TagResponse>>(`/api/tags${qs(params)}`)
+    return { ...response, data: response.data.map(toDomainTag) }
   },
-  async getById(id: string): Promise<Tag> {
-    return api.get<Tag>(`/api/tags/${id}`)
+  async getById(id: string): Promise<DomainTag> {
+    return toDomainTag(await api.get<TagResponse>(`/api/tags/${id}`))
   },
-  async create(data: TagCreateInput): Promise<Tag> {
-    return api.post<Tag>("/api/tags", data)
+  async create(data: TagCreateInput): Promise<DomainTag> {
+    return toDomainTag(await api.post<TagResponse>("/api/tags", data))
   },
-  async update(id: string, data: TagUpdateInput): Promise<Tag> {
-    return api.put<Tag>(`/api/tags/${id}`, data)
+  async update(id: string, data: TagUpdateInput): Promise<DomainTag> {
+    return toDomainTag(await api.put<TagResponse>(`/api/tags/${id}`, data))
   },
   async delete(id: string): Promise<void> {
     return api.delete(`/api/tags/${id}`)

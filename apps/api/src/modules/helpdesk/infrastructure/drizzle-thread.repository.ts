@@ -13,14 +13,14 @@ export class DrizzleThreadRepository extends ThreadRepository {
 
   async findById(tenantId: string, id: string): Promise<HelpdeskThread | null> {
     const row = await this.db.query.helpdeskThreads.findFirst({
-      where: and(eq(threadsTable.tenantId, tenantId)!, eq(threadsTable.id, id)) as any,
+      where: and(eq(threadsTable.tenantId, tenantId), eq(threadsTable.id, id)),
     })
     return row ? ThreadMapper.toDomain(row) : null
   }
 
   async findByConversationId(tenantId: string, conversationId: string): Promise<HelpdeskThread[]> {
     const rows = await this.db.query.helpdeskThreads.findMany({
-      where: and(eq(threadsTable.tenantId, tenantId)!, eq(threadsTable.conversationId, conversationId)) as any,
+      where: and(eq(threadsTable.tenantId, tenantId), eq(threadsTable.conversationId, conversationId)),
       orderBy: [asc(threadsTable.createdAt), asc(threadsTable.id)],
     })
     return rows.map(ThreadMapper.toDomain)

@@ -6,6 +6,7 @@ import { Modal } from "@/src/presentation/crm/components/ui/Modal"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { useFetchMetaPages, useConnectMetaAccount } from "@/src/application/crm/di/hooks"
 import { ApiMetaLeadsRepository } from "@/src/infrastructure/crm/repositories/meta-leads/api-meta-leads.repository"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 function FacebookIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -36,8 +37,8 @@ export function MetaConnectModal({ onClose, onSuccess }: MetaConnectModalProps) 
     try {
       const { url } = await ApiMetaLeadsRepository.getOAuthUrl(undefined, metaAppId.trim() || undefined)
       window.location.href = url
-    } catch (err: any) {
-      alert(err?.message || "Ingresa tu Meta App ID registrado en developers.facebook.com o utiliza la pestaña 'Token de Acceso'")
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, "Ingresa tu Meta App ID registrado en developers.facebook.com o utiliza la pestaña 'Token de Acceso'"))
     }
   }
 

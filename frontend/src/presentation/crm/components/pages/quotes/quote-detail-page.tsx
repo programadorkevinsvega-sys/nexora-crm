@@ -11,14 +11,12 @@ import { StatusBadge } from "@/src/presentation/crm/components/common/StatusBadg
 import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { ConfirmDialog } from "@/src/presentation/crm/components/common/ConfirmDialog"
 import { ErrorState } from "@/src/presentation/components/error-state"
-import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useQuote, useAcceptQuote, useRejectQuote, useSendQuote, useDeleteQuote } from "@src/application/crm/di/hooks"
 import { PaymentLinkModal } from "@src/presentation/crm/components/pages/payments/payment-link-modal"
 
 export function QuoteDetailPage() {
   const params = useParams()
   const router = useRouter()
-  const { tenantId } = useAuth()
   const [showDelete, setShowDelete] = useState(false)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const id = params.id as string
@@ -63,7 +61,7 @@ export function QuoteDetailPage() {
                   <Check className="h-4 w-4" />
                   Accept
                 </Button>
-                <Button variant="ghost" onClick={() => rejectQuote({ id })}>
+                <Button variant="ghost" onClick={() => rejectQuote(id)}>
                   <X className="h-4 w-4" />
                   Reject
                 </Button>

@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { ApiPaymentsRepository } from '@src/infrastructure/crm/repositories/payments/api-payments.repository'
 import type { PaymentGateway, PaymentTransaction } from '@crm/contracts'
 import { CreditCard, Copy, Check, ExternalLink, X, ShieldCheck } from 'lucide-react'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 
 interface Props {
   resourceType: 'QUOTE' | 'CONTRACT' | 'DEAL'
@@ -42,8 +43,8 @@ export function PaymentLinkModal({
         customerEmail,
       })
       setTransaction(tx)
-    } catch (err: any) {
-      alert(err.message || 'Error al generar enlace de pago')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al generar enlace de pago'))
     } finally {
       setLoading(false)
     }

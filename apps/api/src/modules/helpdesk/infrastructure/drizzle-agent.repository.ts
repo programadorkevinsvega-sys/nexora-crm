@@ -13,14 +13,14 @@ export class DrizzleAgentRepository extends AgentRepository {
 
   async findByUserId(tenantId: string, userId: string): Promise<AgentProfile | null> {
     const row = await this.db.query.agentProfiles.findFirst({
-      where: and(eq(agentProfilesTable.tenantId, tenantId)!, eq(agentProfilesTable.userId, userId)) as any,
+      where: and(eq(agentProfilesTable.tenantId, tenantId), eq(agentProfilesTable.userId, userId)),
     })
     return row ? AgentProfileMapper.toDomain(row) : null
   }
 
   async findById(tenantId: string, id: string): Promise<AgentProfile | null> {
     const row = await this.db.query.agentProfiles.findFirst({
-      where: and(eq(agentProfilesTable.tenantId, tenantId)!, eq(agentProfilesTable.id, id)) as any,
+      where: and(eq(agentProfilesTable.tenantId, tenantId), eq(agentProfilesTable.id, id)),
     })
     return row ? AgentProfileMapper.toDomain(row) : null
   }

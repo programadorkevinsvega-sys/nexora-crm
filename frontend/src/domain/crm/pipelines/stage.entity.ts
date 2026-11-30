@@ -38,7 +38,7 @@ export class Stage extends Entity<StageProps> {
     return new Stage(id, createdAt, updatedAt, {
       pipelineId: props.pipelineId,
       name: props.name,
-      order: props.order,
+      order: props.order ?? 0,
       color: props.color ?? null,
       probability: props.probability ?? null,
     })
@@ -64,7 +64,7 @@ export class Stage extends Entity<StageProps> {
 export interface StageCreateInput {
   pipelineId: string
   name: string
-  order: number
+  order?: number
   color?: string | null
   probability?: number | null
 }

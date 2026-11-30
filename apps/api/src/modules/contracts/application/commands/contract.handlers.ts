@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { ContractRepository } from '../../domain/repositories/contract.repository'
-import { Contract, ContractStatus } from '../../domain/entities/contract.entity'
+import { Contract } from '../../domain/entities/contract.entity'
 import { CreateContractCommand, UpdateContractCommand, RenewContractCommand, UpdateContractStatusCommand } from './contract.commands'
 import { ContractCreatedEvent, ContractRenewedEvent, ContractStatusChangedEvent } from '../../domain/events/contract.events'
 import { OutboxService } from '../../../../common/outbox/outbox.service'
@@ -79,7 +79,7 @@ export class UpdateContractStatusHandler {
     if (!contract) throw new NotFoundError('Contract', command.id)
 
     const oldStatus = contract.status
-    const newStatus = command.status as ContractStatus
+    const newStatus = command.status
     const updated = contract.updateStatus(newStatus)
     await this.repo.save(updated)
     await this.outbox.publish(new ContractStatusChangedEvent(updated.id, oldStatus, newStatus))

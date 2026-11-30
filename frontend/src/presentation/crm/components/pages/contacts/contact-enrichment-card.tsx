@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { ApiEnrichmentRepository } from '@src/infrastructure/crm/repositories/enrichment/api-enrichment.repository'
 import type { ContactEnrichmentResult } from '@crm/contracts'
 import { Sparkles, CheckCircle2, ShieldAlert, Globe, Briefcase, ExternalLink } from 'lucide-react'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 
 interface Props {
   contactId: string
@@ -19,8 +20,8 @@ export function ContactEnrichmentCard({ contactId }: Props) {
     try {
       const res = await ApiEnrichmentRepository.enrichContact(contactId)
       setData(res)
-    } catch (err: any) {
-      alert(err.message || 'Error al enriquecer datos de contacto')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al enriquecer datos de contacto'))
     } finally {
       setLoading(false)
     }

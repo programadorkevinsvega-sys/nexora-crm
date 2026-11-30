@@ -8,8 +8,8 @@ import type {
 
 export const ApiKnowledgeBaseRepository = {
   async listCategories(): Promise<KnowledgeBaseCategory[]> {
-    const res = await api.get<any>("/api/kb/categories")
-    return Array.isArray(res) ? res : []
+    const response = await api.get<KnowledgeBaseCategory[]>("/api/kb/categories")
+    return Array.isArray(response) ? response : []
   },
 
   async createCategory(data: CreateKnowledgeBaseCategory): Promise<KnowledgeBaseCategory> {
@@ -22,8 +22,8 @@ export const ApiKnowledgeBaseRepository = {
     if (params?.query) query.set("query", params.query)
     if (params?.publicOnly !== undefined) query.set("publicOnly", String(params.publicOnly))
     const qs = query.toString() ? `?${query.toString()}` : ""
-    const res = await api.get<any>(`/api/kb/articles${qs}`)
-    return Array.isArray(res) ? res : []
+    const response = await api.get<KnowledgeBaseArticle[]>(`/api/kb/articles${qs}`)
+    return Array.isArray(response) ? response : []
   },
 
   async getArticle(idOrSlug: string): Promise<KnowledgeBaseArticle> {
@@ -37,6 +37,4 @@ export const ApiKnowledgeBaseRepository = {
   async voteArticle(articleId: string, isHelpful: boolean): Promise<KnowledgeBaseArticle> {
     return api.post<KnowledgeBaseArticle>(`/api/kb/articles/${articleId}/vote`, { isHelpful })
   },
-
-
 }

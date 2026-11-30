@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { eq, and, desc } from 'drizzle-orm'
+import { eq, and } from 'drizzle-orm'
 import {
   getDb,
   contacts,
@@ -68,7 +68,7 @@ export class DrizzleCustomer360Repository extends Customer360Repository {
       }
     }
 
-    const openTicketsCount = ticketsList.filter((t: any) => t.status !== 'RESOLVED' && t.status !== 'CLOSED').length
+    const openTicketsCount = ticketsList.filter((t) => t.status !== 'RESOLVED' && t.status !== 'CLOSED').length
     const scoreVal = scoreRows.length > 0 ? scoreRows[0].score : 0
     const tempVal = (scoreRows.length > 0 ? scoreRows[0].temperature : 'COLD') as 'COLD' | 'WARM' | 'HOT'
     const loyaltyVal = loyaltyRows.length > 0 ? Number(loyaltyRows[0].loyaltyPointsBalance ?? 0) : 0

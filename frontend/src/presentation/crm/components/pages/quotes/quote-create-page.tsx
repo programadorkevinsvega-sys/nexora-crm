@@ -27,6 +27,7 @@ export function CreateQuotePage() {
   const [taxTotal, setTaxTotal] = useState("0")
   const [grandTotal, setGrandTotal] = useState("0")
   const [termsAndConditions, setTermsAndConditions] = useState("")
+  const [configError, setConfigError] = useState<string | null>(null)
 
   const [taxes, setTaxes] = useState<TenantTax[]>([])
   const [currencies, setCurrencies] = useState<TenantCurrency[]>([])
@@ -35,10 +36,10 @@ export function CreateQuotePage() {
     ApiTenantConfigRepository.listTaxes().then((res) => {
       setTaxes(res || [])
       if (res && res.length > 0) setSelectedTaxId(res[0].id)
-    }).catch(() => {})
+    }).catch((cause: unknown) => setConfigError(cause instanceof Error ? cause.message : "No se pudieron cargar los impuestos."))
     ApiTenantConfigRepository.listCurrencies().then((res) => {
       setCurrencies(res || [])
-    }).catch(() => {})
+    }).catch((cause: unknown) => setConfigError(cause instanceof Error ? cause.message : "No se pudieron cargar las monedas."))
   }, [])
 
   const { mutate: createQuote, isPending: isCreating } = useCreateQuote()
@@ -60,11 +61,15 @@ export function CreateQuotePage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (!tenantId || !dealId.trim()) {
+      setConfigError("Debes identificar el tenant de la sesión y proporcionar el ID del deal.")
+      return
+    }
     createQuote(
       {
-        tenantId: tenantId!,
+        tenantId,
         quoteNumber,
-        dealId: dealId || null,
+        dealId: dealId.trim(),
         validUntil,
         subtotal: parseFloat(subtotal) || 0,
         taxTotal: parseFloat(taxTotal) || 0,
@@ -89,10 +94,14 @@ export function CreateQuotePage() {
 
       <form onSubmit={handleSubmit}>
         <Card className="p-6 space-y-4 bg-card border border-border">
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-caption text-foreground font-medium">Nº Cotización *</label>
               <Input value={quoteNumber} onChange={(e) => setQuoteNumber(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <label className="text-caption text-foreground font-medium">ID de la Oportunidad (Deal) *</label>
+              <Input value={dealId} onChange={(e) => setDealId(e.target.value)} required placeholder="ID de la oportunidad" />
             </div>
             <div className="space-y-2">
               <label className="text-caption text-foreground font-medium">Moneda</label>
@@ -146,9 +155,10 @@ export function CreateQuotePage() {
             />
           </div>
 
+          {configError && <p role="alert" className="text-sm text-red-500">{configError}</p>}
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
             <Button variant="ghost" type="button" onClick={() => router.back()}>Cancelar</Button>
-            <Button type="submit" disabled={!quoteNumber || isCreating} className="bg-cyan-600 hover:bg-cyan-500 text-white">
+            <Button type="submit" disabled={!tenantId || !dealId.trim() || !quoteNumber || isCreating} className="bg-cyan-600 hover:bg-cyan-500 text-white">
               {isCreating ? "Guardando..." : "Crear Cotización"}
             </Button>
           </div>

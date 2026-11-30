@@ -13,7 +13,7 @@ export class DrizzleDealRepository extends DealRepository {
 
   async findById(tenantId: string, id: string): Promise<Deal | null> {
     const row = await this.db.query.deals.findFirst({
-      where: and(eq(dealsTable.tenantId, tenantId)!, eq(dealsTable.id, id)) as any,
+      where: and(eq(dealsTable.tenantId, tenantId), eq(dealsTable.id, id)),
     })
     return row ? PipelineMapper.dealToDomain(row) : null
   }
@@ -32,7 +32,7 @@ export class DrizzleDealRepository extends DealRepository {
     }
 
     const rows = await this.db.query.deals.findMany({
-      where: and(...conditions.filter(Boolean)!) as any,
+      where: and(...conditions),
       orderBy: (deals, { desc }) => [desc(deals.createdAt)],
     })
     return rows.map(PipelineMapper.dealToDomain)

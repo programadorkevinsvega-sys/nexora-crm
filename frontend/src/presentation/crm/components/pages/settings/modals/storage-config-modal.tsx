@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { HardDrive, Eye, EyeOff, CheckCircle2, ExternalLink } from "lucide-react"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { ApiIntegrationsRepository } from "@/src/infrastructure/crm/repositories/integrations/api-integrations.repository"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 type Provider = "CLOUDFLARE_R2" | "AWS_S3"
 
@@ -56,8 +57,8 @@ export function StorageConfigModal({ open, onClose, onSuccess }: Props) {
       })
       onSuccess()
       onClose()
-    } catch (err: any) {
-      setError(err?.message || "Error al guardar credenciales de almacenamiento.")
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Error al guardar credenciales de almacenamiento."))
     } finally {
       setSaving(false)
     }

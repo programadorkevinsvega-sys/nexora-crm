@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { ApiPriceBooksRepository } from '@src/infrastructure/crm/repositories/price-books/api-price-books.repository'
 import type { CurrencyCode } from '@crm/contracts'
 import { X, DollarSign, Sparkles } from 'lucide-react'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 
 interface Props {
   onClose: () => void
@@ -34,8 +35,8 @@ export function CreatePriceBookModal({ onClose, onCreated }: Props) {
       })
       onCreated()
       onClose()
-    } catch (err: any) {
-      alert(err.message || 'Error al crear lista de precios')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al crear lista de precios'))
     } finally {
       setLoading(false)
     }

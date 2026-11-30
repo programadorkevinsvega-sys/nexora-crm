@@ -130,7 +130,7 @@ export function LoyaltyDashboardPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {segments.map((s: any) => (
+            {segments.map((s) => (
               <div key={s.id} className="p-3.5 border rounded-lg bg-muted/20 space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs text-foreground">{s.name}</span>

@@ -1,12 +1,26 @@
-import { connect, consumerOpts, headers, StringCodec } from 'nats'
+import {
+  connect,
+  headers,
+  StringCodec,
+  AckPolicy,
+  DeliverPolicy,
+  ReplayPolicy,
+  RetentionPolicy,
+  StorageType,
+  type JetStreamManager,
+} from 'nats'
 
 const hasNats = Boolean(process.env.NATS_URL)
+type ScheduledStreamConfig = Parameters<JetStreamManager['streams']['add']>[0] & { allow_msg_schedules: boolean }
 
 describe('NATS JetStream scheduled messages', () => {
   (hasNats ? it : it.skip)(
     'delivers an @at message to its target subject without a blocking timer',
     async () => {
-      const connection = await connect({ servers: process.env.NATS_URL! })
+      const natsUrl = process.env.NATS_URL
+      if (!natsUrl) throw new Error('NATS_URL is required for this integration test')
+
+      const connection = await connect({ servers: natsUrl })
       const js = connection.jetstream()
       const jsm = await connection.jetstreamManager()
       const codec = StringCodec()
@@ -15,16 +29,16 @@ describe('NATS JetStream scheduled messages', () => {
       const scheduleSubject = `test.workflow.schedule.${suffix}`
       const targetSubject = `test.workflow.resume.${suffix}`
       const durable = `wf-sched-test-${suffix}`
-      let subscription: any = null
 
       try {
-        await jsm.streams.add({
+        const streamConfig: ScheduledStreamConfig = {
           name: stream,
           subjects: [scheduleSubject, targetSubject],
-          storage: 'file',
-          retention: 'limits',
+          storage: StorageType.File,
+          retention: RetentionPolicy.Limits,
           allow_msg_schedules: true,
-        } as any)
+        }
+        await jsm.streams.add(streamConfig)
 
         const payload = { executionId: 'integration-test', scheduled: true }
         const messageHeaders = headers()
@@ -37,19 +51,17 @@ describe('NATS JetStream scheduled messages', () => {
           { msgID: `schedule-${suffix}`, headers: messageHeaders },
         )
 
-        await jsm.consumers.add(stream, {
+        const consumerConfig: Parameters<JetStreamManager['consumers']['add']>[1] = {
           durable_name: durable,
           filter_subject: targetSubject,
-          ack_policy: 'explicit',
-          deliver_policy: 'all',
-          replay_policy: 'instant',
-        } as any)
+          ack_policy: AckPolicy.Explicit,
+          deliver_policy: DeliverPolicy.All,
+          replay_policy: ReplayPolicy.Instant,
+        }
+        await jsm.consumers.add(stream, consumerConfig)
 
-        const consumerOptions = consumerOpts()
-        consumerOptions.bind(stream, durable)
-        consumerOptions.manualAck()
-        subscription = await js.pullSubscribe('', consumerOptions)
-        const batch = await subscription.fetch(1, { maxWait: 10_000 })
+        const consumer = await js.consumers.get(stream, durable)
+        const batch = await consumer.fetch({ max_messages: 1, expires: 10_000 })
         let received: string | null = null
 
         for await (const message of batch) {
@@ -59,7 +71,6 @@ describe('NATS JetStream scheduled messages', () => {
 
         expect(received).toBe(JSON.stringify(payload))
       } finally {
-        subscription?.unsubscribe()
         try {
           await jsm.streams.delete(stream)
         } finally {

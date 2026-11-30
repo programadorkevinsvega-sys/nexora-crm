@@ -14,23 +14,22 @@ import { Badge } from "@/src/presentation/crm/components/ui/Badge"
 import { ThreadTimeline } from "@/src/presentation/crm/components/modules/helpdesk/thread-timeline"
 import { ConversationSidebar } from "@/src/presentation/crm/components/modules/helpdesk/conversation-sidebar"
 import { ErrorState } from "@/src/presentation/components/error-state"
-import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useConversation, useResolveConversation, useAssignConversation } from "@src/application/crm/di/hooks"
 import { container } from "@src/application/crm/di/container"
 import { DI_TOKENS } from "@src/application/crm/di/tokens"
+import type { ConversationRepository } from "@/src/domain/crm/helpdesk/conversation.repository"
 
 export function ConversationDetailPage() {
-  const params = useParams()
+  const params = useParams<{ id: string }>()
   const router = useRouter()
-  const { tenantId } = useAuth()
   const [showDelete, setShowDelete] = useState(false)
   const [activeTab, setActiveTab] = useState("threads")
-  const id = params.id as string
+  const id = params.id
 
   const { data: conversation, isLoading, isError, error } = useConversation(id)
 
   const handleDelete = async () => {
-    const repo = container.resolve<any>(DI_TOKENS.HelpdeskRepository)
+    const repo = container.resolve<ConversationRepository>(DI_TOKENS.HelpdeskRepository)
     await repo.delete(id)
     router.push("/support/helpdesk/conversations")
   }

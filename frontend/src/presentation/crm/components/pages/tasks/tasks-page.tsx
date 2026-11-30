@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Plus, CheckCircle2, Circle, Phone, Mail, Calendar, CheckSquare, Clock } from "lucide-react"
+import { Plus, CheckCircle2, Circle } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -22,8 +22,6 @@ const taskSchema = z.object({
   title: z.string().min(1, "El título es requerido").max(200),
   description: z.string().max(2000).optional(),
   dueDate: z.string().min(1, "La fecha límite es requerida"),
-  priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).default("MEDIUM"),
-  taskType: z.enum(["TODO", "CALL", "EMAIL", "MEETING", "FOLLOW_UP"]).default("TODO"),
 })
 
 type TaskFormData = z.infer<typeof taskSchema>
@@ -39,21 +37,13 @@ export function TasksListPage() {
     TaskFormData
   >({
     resolver: zodResolver(taskSchema),
-    defaultValues: { priority: "MEDIUM", taskType: "TODO" },
   })
 
-  const { data, isLoading, isError, error } = useTasksList({ assignedUserId: userId!, search })
+  const { data, isLoading, isError, error } = useTasksList({ assignedUserId: userId ?? undefined, search })
   const { mutate: createTask, isPending: isCreating } = useCreateTask()
   const { mutate: deleteTask } = useDeleteTask()
   const { mutate: updateTask } = useUpdateTask()
 
-  const typeIcons: Record<string, any> = {
-    CALL: <Phone className="h-3.5 w-3.5 text-cyan-400" />,
-    EMAIL: <Mail className="h-3.5 w-3.5 text-blue-400" />,
-    MEETING: <Calendar className="h-3.5 w-3.5 text-purple-400" />,
-    FOLLOW_UP: <Clock className="h-3.5 w-3.5 text-amber-400" />,
-    TODO: <CheckSquare className="h-3.5 w-3.5 text-emerald-400" />,
-  }
 
   if (!userId) return <Skeleton className="h-96" />
   if (isError) return <ErrorState message={error?.message} />
@@ -76,7 +66,7 @@ export function TasksListPage() {
         <Skeleton className="h-64" />
       ) : data && data.data.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {data.data.map((task: any) => (
+          {data.data.map((task) => (
             <Card key={task.id} className="p-4 space-y-3 bg-card border border-border">
               <div className="flex items-start gap-3">
                 <button onClick={() => updateTask({ id: task.id, data: { isCompleted: !task.isCompleted } })} className="mt-0.5 shrink-0">
@@ -84,12 +74,7 @@ export function TasksListPage() {
                 </button>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    {typeIcons[task.taskType ?? "TODO"]}
-                    <span className="text-[11px] font-semibold text-muted-foreground uppercase">{task.taskType || "TODO"}</span>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
-                      task.priority === "URGENT" ? "bg-rose-500/10 text-rose-400" :
-                      task.priority === "HIGH" ? "bg-amber-500/10 text-amber-400" : "bg-slate-800 text-slate-400"
-                    }`}>{task.priority || "MEDIUM"}</span>
+                    <span className="text-[11px] font-semibold text-muted-foreground uppercase">TAREA</span>
                   </div>
                   <p className={`text-sm font-medium text-foreground ${task.isCompleted ? "line-through text-muted-foreground" : ""}`}>{task.title}</p>
                   {task.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{task.description}</p>}
@@ -107,28 +92,16 @@ export function TasksListPage() {
       )}
 
       <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Crear Nueva Tarea">
-        <form onSubmit={handleSubmit((d) => createTask({ tenantId: tenantId!, ...d, dueDate: new Date(d.dueDate) } as any, { onSuccess: () => { setShowCreate(false); reset() } }))} className="space-y-4">
+        <form onSubmit={handleSubmit((data) => {
+          if (!tenantId || !userId) return
+          createTask({ tenantId, assignedUserId: userId, title: data.title, description: data.description || null, dueDate: data.dueDate }, { onSuccess: () => { setShowCreate(false); reset() } })
+        })} className="space-y-4">
           <FormInput label="Título de la Tarea *" registration={register("title")} error={errors.title} required placeholder="ej. Llamar a director de Stripe para seguimiento" />
-          <div className="grid grid-cols-2 gap-4">
-            <FormSelect label="Tipo de Tarea" registration={register("taskType")} options={[
-              { label: "Por Hacer (TODO)", value: "TODO" },
-              { label: "Llamada Telefónica", value: "CALL" },
-              { label: "Envío de Correo", value: "EMAIL" },
-              { label: "Reunión Comercial", value: "MEETING" },
-              { label: "Seguimiento Deal", value: "FOLLOW_UP" },
-            ]} />
-            <FormSelect label="Prioridad" registration={register("priority")} options={[
-              { label: "Baja", value: "LOW" },
-              { label: "Media", value: "MEDIUM" },
-              { label: "Alta", value: "HIGH" },
-              { label: "Urgente", value: "URGENT" },
-            ]} />
-          </div>
           <FormInput label="Fecha Límite *" type="date" registration={register("dueDate")} error={errors.dueDate} required />
           <FormInput label="Descripción / Notas" registration={register("description")} error={errors.description} placeholder="Detalles de la tarea..." />
           <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <Button variant="ghost" type="button" onClick={() => setShowCreate(false)}>Cancelar</Button>
-            <Button type="submit" disabled={isCreating} className="bg-cyan-600 hover:bg-cyan-500 text-white">{isCreating ? "Guardando..." : "Crear Tarea"}</Button>
+            <Button type="submit" disabled={isCreating || !tenantId || !userId} className="bg-cyan-600 hover:bg-cyan-500 text-white">{isCreating ? "Guardando..." : "Crear Tarea"}</Button>
           </div>
         </form>
       </Modal>

@@ -1,16 +1,24 @@
 "use client"
 
 import React from "react"
-import { EmailBlock } from "./email-template-types"
+import type { EmailBlock, BlockType } from "./email-template-types"
 import { EmailBlockRenderer } from "./email-block-renderer"
-import { Layers, Plus } from "lucide-react"
+import { Layers } from "lucide-react"
 
 interface Props {
   blocks: EmailBlock[]
   selectedId: string | null
   onSelect: (id: string) => void
   onReorder: (draggedId: string, targetId: string) => void
-  onAddBlock: (type: any, index?: number) => void
+  onAddBlock: (type: BlockType, index?: number) => void
+}
+
+function isBlockType(value: unknown): value is BlockType {
+  return value === "text" || value === "image" || value === "button" || value === "spacer" || value === "divider"
+}
+
+function isAddBlockPayload(value: unknown): value is { action: "add"; type: BlockType } {
+  return typeof value === "object" && value !== null && "action" in value && value.action === "add" && "type" in value && isBlockType(value.type)
 }
 
 export function EmailCanvas({ blocks, selectedId, onSelect, onReorder, onAddBlock }: Props) {
@@ -28,14 +36,14 @@ export function EmailCanvas({ blocks, selectedId, onSelect, onReorder, onAddBloc
     
     if (jsonData) {
       try {
-        const parsed = JSON.parse(jsonData)
-        if (parsed.action === "add" && parsed.type) {
+        const parsed: unknown = JSON.parse(jsonData)
+        if (isAddBlockPayload(parsed)) {
           onAddBlock(parsed.type)
           return
         }
       } catch (_) {}
     }
-    if (textData && ["text", "image", "button", "spacer", "divider"].includes(textData)) {
+    if (isBlockType(textData)) {
       onAddBlock(textData)
     }
   }

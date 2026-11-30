@@ -1,26 +1,21 @@
-import { RedisCacheAdapter } from '../redis-cache.adapter'
+import { RedisCacheAdapter, type RedisClient } from '../redis-cache.adapter'
 
 describe('Redis Cache Adapter & Distributed Locking Integration', () => {
   let cacheAdapter: RedisCacheAdapter
-  let mockRedisClient: any
+  let mockRedisClient: jest.Mocked<RedisClient>
 
   beforeEach(() => {
     mockRedisClient = {
-      get: jest.fn(),
-      setex: jest.fn().mockResolvedValue('OK'),
-      del: jest.fn().mockResolvedValue(1),
-      scan: jest.fn().mockResolvedValue(['0', ['crm:contacts:123', 'crm:contacts:456']]),
-      set: jest.fn().mockResolvedValue('OK'),
-      quit: jest.fn().mockResolvedValue('OK'),
-      connect: jest.fn().mockResolvedValue(undefined),
-      on: jest.fn((event, cb) => {
-        if (event === 'ready') cb()
-      }),
+      get: jest.fn<ReturnType<RedisClient['get']>, Parameters<RedisClient['get']>>(),
+      setex: jest.fn<ReturnType<RedisClient['setex']>, Parameters<RedisClient['setex']>>().mockResolvedValue('OK'),
+      set: jest.fn<ReturnType<RedisClient['set']>, Parameters<RedisClient['set']>>().mockResolvedValue('OK'),
+      del: jest.fn<ReturnType<RedisClient['del']>, Parameters<RedisClient['del']>>().mockResolvedValue(1),
+      scan: jest.fn<ReturnType<RedisClient['scan']>, Parameters<RedisClient['scan']>>().mockResolvedValue(['0', ['crm:contacts:123', 'crm:contacts:456']]),
+      quit: jest.fn<ReturnType<RedisClient['quit']>, Parameters<RedisClient['quit']>>().mockResolvedValue('OK'),
+      eval: jest.fn<ReturnType<RedisClient['eval']>, Parameters<RedisClient['eval']>>().mockResolvedValue(1),
+      on: jest.fn<ReturnType<RedisClient['on']>, Parameters<RedisClient['on']>>(),
     }
-
-    cacheAdapter = new RedisCacheAdapter()
-    ;(cacheAdapter as any).redis = mockRedisClient
-    ;(cacheAdapter as any).redisReady = true
+    cacheAdapter = new RedisCacheAdapter(mockRedisClient)
   })
 
   it('should get cached JSON payload on cache hit', async () => {
@@ -44,26 +39,35 @@ describe('Redis Cache Adapter & Distributed Locking Integration', () => {
   })
 
   it('should acquire distributed lock with NX and PX TTL', async () => {
-    mockRedisClient.set.mockResolvedValue('OK')
-
     const acquired = await cacheAdapter.acquireLock('order:checkout:100', 3000)
 
     expect(acquired).toBe(true)
-    expect(mockRedisClient.set).toHaveBeenCalledWith('lock:order:checkout:100', 'locked', 'PX', 3000, 'NX')
+    expect(mockRedisClient.set).toHaveBeenCalledWith('lock:order:checkout:100', expect.any(String), 'PX', 3000, 'NX')
   })
 
   it('should reject second concurrent lock acquisition', async () => {
-    mockRedisClient.set.mockResolvedValue(null)
+    mockRedisClient.set.mockResolvedValueOnce('OK').mockResolvedValueOnce(null)
 
-    const acquired = await cacheAdapter.acquireLock('order:checkout:100', 3000)
+    expect(await cacheAdapter.acquireLock('order:checkout:100', 3000)).toBe(true)
+    expect(await cacheAdapter.acquireLock('order:checkout:100', 3000)).toBe(false)
+  })
 
-    expect(acquired).toBe(false)
+  it('should release only the lock token owned by this adapter', async () => {
+    await cacheAdapter.acquireLock('order:checkout:100', 3000)
+    await cacheAdapter.releaseLock('order:checkout:100')
+
+    expect(mockRedisClient.eval).toHaveBeenCalledWith(
+      expect.stringContaining("redis.call('get'"),
+      1,
+      'lock:order:checkout:100',
+      expect.any(String),
+    )
   })
 
   it('should invalidate cache keys matching pattern via SCAN', async () => {
     await cacheAdapter.deletePattern('contacts')
 
-    expect(mockRedisClient.scan).toHaveBeenCalled()
+    expect(mockRedisClient.scan).toHaveBeenCalledWith('0', 'MATCH', 'crm:contacts:*', 'COUNT', 100)
     expect(mockRedisClient.del).toHaveBeenCalledWith('crm:contacts:123', 'crm:contacts:456')
   })
 })

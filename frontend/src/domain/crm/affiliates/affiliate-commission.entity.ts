@@ -7,6 +7,7 @@ export interface CommissionProps {
   commissionAmount: number
   mlmLevelEarned: number | null
   status: string
+  approvedAt: string | null
 }
 
 export class AffiliateCommission extends Entity<CommissionProps> {
@@ -34,6 +35,10 @@ export class AffiliateCommission extends Entity<CommissionProps> {
     return this.props.status
   }
 
+  get approvedAt(): string | null {
+    return this.props.approvedAt
+  }
+
   static create(
     props: CommissionCreateInput,
     id: string,
@@ -47,6 +52,7 @@ export class AffiliateCommission extends Entity<CommissionProps> {
       commissionAmount: props.commissionAmount,
       mlmLevelEarned: props.mlmLevelEarned ?? null,
       status: props.status ?? "PENDING",
+      approvedAt: props.approvedAt ?? null,
     })
   }
 }
@@ -58,4 +64,5 @@ export interface CommissionCreateInput {
   commissionAmount: number
   mlmLevelEarned?: number | null
   status?: string
+  approvedAt?: string | null
 }

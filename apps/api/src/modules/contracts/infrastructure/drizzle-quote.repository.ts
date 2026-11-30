@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { eq, and, asc, or, gt, ilike } from 'drizzle-orm'
+import { eq, and, asc, gt } from 'drizzle-orm'
 import { getDb, quotes as quotesTable } from '@crm/database'
 import { QuoteRepository, QuoteFilter, PaginatedQuotes } from '../domain/repositories/quote.repository'
 import { Quote, QuoteStatus } from '../domain/entities/quote.entity'
@@ -13,7 +13,7 @@ export class DrizzleQuoteRepository extends QuoteRepository {
 
   async findById(tenantId: string, id: string): Promise<Quote | null> {
     const row = await this.db.query.quotes.findFirst({
-      where: and(eq(quotesTable.tenantId, tenantId)!, eq(quotesTable.id, id)) as any,
+      where: and(eq(quotesTable.tenantId, tenantId), eq(quotesTable.id, id)),
     })
     return row ? QuoteMapper.toDomain(row) : null
   }
@@ -26,7 +26,7 @@ export class DrizzleQuoteRepository extends QuoteRepository {
     if (filter.dealId) conditions.push(eq(quotesTable.dealId, filter.dealId))
 
     const rows = await this.db.query.quotes.findMany({
-      where: and(...conditions.filter(Boolean)!) as any,
+      where: and(...conditions),
       limit: filter.limit + 1,
       orderBy: [asc(quotesTable.createdAt), asc(quotesTable.id)],
     })

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { ApiTerritoriesRepository } from '@src/infrastructure/crm/repositories/territories/api-territories.repository'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 import { X, MapPin, Sparkles } from 'lucide-react'
 
 interface Props {
@@ -39,8 +40,8 @@ export function CreateTerritoryModal({ onClose, onCreated }: Props) {
       })
       onCreated()
       onClose()
-    } catch (err: any) {
-      alert(err.message || 'Error al crear territorio de ventas')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al crear territorio de ventas'))
     } finally {
       setLoading(false)
     }

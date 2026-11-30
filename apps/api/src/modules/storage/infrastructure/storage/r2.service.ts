@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common'
 import { S3Client, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { Upload } from '@aws-sdk/lib-storage'
+import { Readable } from 'node:stream'
 
 @Injectable()
 export class R2Service implements OnModuleDestroy {
@@ -45,8 +46,11 @@ export class R2Service implements OnModuleDestroy {
   async download(key: string): Promise<Buffer> {
     const cmd = new GetObjectCommand({ Bucket: this.bucket, Key: key })
     const response = await this.client.send(cmd)
-    const chunks: Uint8Array[] = []
-    for await (const chunk of response.Body as any) { chunks.push(chunk) }
+    const body = response.Body
+    if (body instanceof Uint8Array) return Buffer.from(body)
+    if (!(body instanceof Readable)) throw new Error('R2 response body is not a readable Node.js stream')
+    const chunks: Buffer[] = []
+    for await (const chunk of body) chunks.push(Buffer.from(chunk))
     return Buffer.concat(chunks)
   }
 

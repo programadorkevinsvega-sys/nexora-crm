@@ -4,6 +4,7 @@ import React from 'react'
 import type { CommissionRecord } from '@crm/contracts'
 import { ApiCommissionsRepository } from '@src/infrastructure/crm/repositories/commissions/api-commissions.repository'
 import { Check, DollarSign, CheckCircle2, Clock, XCircle } from 'lucide-react'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 
 interface Props {
   records: CommissionRecord[]
@@ -15,8 +16,8 @@ export function CommissionsTable({ records, onRefresh }: Props) {
     try {
       await ApiCommissionsRepository.approveRecord(id)
       onRefresh()
-    } catch (err: any) {
-      alert(err.message || 'Error al aprobar comisión')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al aprobar comisión'))
     }
   }
 
@@ -24,8 +25,8 @@ export function CommissionsTable({ records, onRefresh }: Props) {
     try {
       await ApiCommissionsRepository.markAsPaid(id)
       onRefresh()
-    } catch (err: any) {
-      alert(err.message || 'Error al liquidar comisión')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al liquidar comisión'))
     }
   }
 

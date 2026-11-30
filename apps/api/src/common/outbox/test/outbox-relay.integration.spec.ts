@@ -1,7 +1,8 @@
-import { OutboxService } from '../outbox.service'
-import { OutboxPublisherService } from '../outbox-publisher.service'
+import { OutboxService, type OutboxDatabase } from '../outbox.service'
+import { OutboxPublisherService, type OutboxNatsPublisher, type OutboxPublisherDatabase } from '../outbox-publisher.service'
 import { DomainEvent } from '@crm/shared'
-import * as dbModule from '@crm/database'
+import { outboxEvents } from '@crm/database'
+import type { SQL } from 'drizzle-orm'
 
 class SampleCreatedEvent extends DomainEvent {
   aggregateType = 'Sample'
@@ -16,54 +17,69 @@ class SampleCreatedEvent extends DomainEvent {
   }
 }
 
+class TestOutboxService extends OutboxService {
+  constructor(private readonly database: OutboxDatabase) {
+    super()
+  }
+
+  protected override getDatabase(): OutboxDatabase {
+    return this.database
+  }
+}
+
+class TestOutboxPublisherService extends OutboxPublisherService {
+  constructor(nats: OutboxNatsPublisher, private readonly database: OutboxPublisherDatabase) {
+    super(nats)
+  }
+
+  protected override getDatabase(): OutboxPublisherDatabase {
+    return this.database
+  }
+}
+
 describe('Outbox & NATS JetStream Relay Integration', () => {
-  let mockDb: any
-  let mockNats: any
+  const pendingRows: Array<typeof outboxEvents.$inferSelect> = [{
+    id: 'evt-1',
+    aggregateType: 'Sample',
+    aggregateId: 'agg-123',
+    eventType: 'sample.created',
+    payload: { name: 'Integration Test Entity' },
+    published: false,
+    createdAt: new Date(),
+  }]
+
+  const values = jest.fn(async (_payload: typeof outboxEvents.$inferInsert) => undefined)
+  const insert = jest.fn((_table: typeof outboxEvents) => ({ values }))
+  const outboxDatabase: OutboxDatabase = { insert }
+
+  const limit = jest.fn<Promise<Array<typeof outboxEvents.$inferSelect>>, [number]>().mockResolvedValue(pendingRows)
+  const selectWhere = jest.fn((_condition: SQL) => ({ limit }))
+  const from = jest.fn((_table: typeof outboxEvents) => ({ where: selectWhere }))
+  const select = jest.fn(() => ({ from }))
+
+  const updateWhere = jest.fn((_condition: SQL) => Promise.resolve(undefined))
+  const set = jest.fn((_values: Partial<typeof outboxEvents.$inferInsert>) => ({ where: updateWhere }))
+  const update = jest.fn((_table: typeof outboxEvents) => ({ set }))
+  const publisherDatabase: OutboxPublisherDatabase = { select, update }
+
+  const mockNats: jest.Mocked<OutboxNatsPublisher> = {
+    publish: jest.fn().mockResolvedValue(undefined),
+    publishScheduled: jest.fn().mockResolvedValue(undefined),
+  }
 
   beforeEach(() => {
-    mockDb = {
-      insert: jest.fn().mockReturnValue({
-        values: jest.fn().mockResolvedValue(undefined),
-      }),
-      select: jest.fn().mockReturnValue({
-        from: jest.fn().mockReturnValue({
-          where: jest.fn().mockReturnValue({
-            limit: jest.fn().mockResolvedValue([
-              {
-                id: 'evt-1',
-                eventType: 'sample.created',
-                payload: { name: 'Integration Test Entity' },
-                published: false,
-              },
-            ]),
-          }),
-        }),
-      }),
-      update: jest.fn().mockReturnValue({
-        set: jest.fn().mockReturnValue({
-          where: jest.fn().mockResolvedValue(undefined),
-        }),
-      }),
-    }
-
-    jest.spyOn(dbModule, 'getDb').mockReturnValue(mockDb)
-
-    mockNats = {
-      publish: jest.fn().mockResolvedValue(undefined),
-    }
+    jest.clearAllMocks()
   })
 
   it('should write domain events to outbox table consistently', async () => {
-    const service = new OutboxService()
-    const event = new SampleCreatedEvent('agg-123', 'Integration Entity')
+    const service = new TestOutboxService(outboxDatabase)
+    await service.publish(new SampleCreatedEvent('agg-123', 'Integration Entity'))
 
-    await service.publish(event)
-
-    expect(mockDb.insert).toHaveBeenCalled()
+    expect(insert).toHaveBeenCalledWith(outboxEvents)
   })
 
   it('should poll unpublished outbox events and publish to NATS JetStream', async () => {
-    const publisher = new OutboxPublisherService(mockNats)
+    const publisher = new TestOutboxPublisherService(mockNats, publisherDatabase)
     await publisher.publishPendingEvents()
 
     expect(mockNats.publish).toHaveBeenCalledWith(
@@ -74,6 +90,7 @@ describe('Outbox & NATS JetStream Relay Integration', () => {
         payload: { name: 'Integration Test Entity' },
       }),
     )
-    expect(mockDb.update).toHaveBeenCalled()
+    expect(update).toHaveBeenCalledWith(outboxEvents)
+    expect(updateWhere).toHaveBeenCalled()
   })
 })

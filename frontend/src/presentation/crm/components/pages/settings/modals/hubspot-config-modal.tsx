@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { Database, X, Check, Eye, EyeOff } from "lucide-react"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { ApiIntegrationsRepository } from "@/src/infrastructure/crm/repositories/integrations/api-integrations.repository"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 interface HubSpotConfigModalProps {
   open: boolean
@@ -39,8 +40,8 @@ export function HubSpotConfigModal({ open, onClose, onSuccess }: HubSpotConfigMo
       })
       onSuccess()
       onClose()
-    } catch (err: any) {
-      setError(err?.message || "Error al guardar")
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Error al guardar"))
     } finally {
       setSaving(false)
     }

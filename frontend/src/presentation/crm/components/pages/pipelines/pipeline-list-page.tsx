@@ -22,7 +22,7 @@ export function PipelineListPage() {
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [deleteId, setDeleteId] = useState<string | null>(null)
 
-  const { data, isLoading, isError, error } = usePipelinesList({ tenantId: tenantId! })
+  const { data, isLoading, isError, error } = usePipelinesList({ tenantId: tenantId ?? undefined })
   const pipelines = Array.isArray(data?.data) ? data.data : []
 
   const { mutate: deletePipeline } = useDeletePipeline()
@@ -47,7 +47,7 @@ export function PipelineListPage() {
         <Skeleton className="h-64" />
       ) : pipelines.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {pipelines.map((pipeline: any) => (
+          {pipelines.map((pipeline) => (
             <Card key={pipeline.id} className="p-4 cursor-pointer hover:bg-steel/50 transition-colors" onClick={() => router.push(`/pipelines/${pipeline.id}/board`)}>
               <h3 className="text-body font-sans font-semibold text-paper">{pipeline.name}</h3>
               <p className="text-caption text-ash mt-1">{pipeline.description ?? "No description"}</p>

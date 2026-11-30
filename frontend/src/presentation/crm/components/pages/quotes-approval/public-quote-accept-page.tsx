@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { ApiQuotesApprovalRepository } from '@src/infrastructure/crm/repositories/quotes-approval/api-quotes-approval.repository'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 import type { CustomerQuoteAcceptance } from '@crm/contracts'
 import { FileText, CheckCircle2, XCircle, ShieldCheck, PenTool, Sparkles } from 'lucide-react'
 
@@ -38,8 +39,8 @@ export function PublicQuoteAcceptPage({ token }: Props) {
       })
       setQuote(res)
       setSubmitted(true)
-    } catch (err: any) {
-      alert(err.message || 'Error al procesar la firma')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al procesar la firma'))
     }
   }
 

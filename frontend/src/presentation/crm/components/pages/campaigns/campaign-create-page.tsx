@@ -11,6 +11,16 @@ import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useCreateCampaign } from "@src/application/crm/di/hooks"
 import type { CampaignCreateInput } from "@/src/domain/crm/campaigns/campaign.entity"
 
+function parseCampaignStatus(value: string): CampaignCreateInput["status"] {
+  switch (value) {
+    case "PLANNED": return "PLANNED"
+    case "ACTIVE": return "ACTIVE"
+    case "COMPLETED": return "COMPLETED"
+    case "CANCELLED": return "CANCELLED"
+    default: return "PLANNED"
+  }
+}
+
 export function CreateCampaignPage() {
   const router = useRouter()
   const { tenantId } = useAuth()
@@ -24,6 +34,23 @@ export function CreateCampaignPage() {
   const [expectedRevenue, setExpectedRevenue] = useState("")
 
   const { mutate: createCampaign, isPending: isCreating } = useCreateCampaign()
+
+  const handleCreate = () => {
+    if (!tenantId || !name.trim()) return
+    createCampaign(
+      {
+        tenantId,
+        name: name.trim(),
+        type: type || null,
+        status,
+        startDate: startDate || null,
+        endDate: endDate || null,
+        budgetedCost: budgetedCost ? Number(budgetedCost) : null,
+        expectedRevenue: expectedRevenue ? Number(expectedRevenue) : null,
+      },
+      { onSuccess: () => router.push("/campaigns") },
+    )
+  }
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -48,7 +75,7 @@ export function CreateCampaignPage() {
           </div>
           <div className="space-y-2">
             <label className="text-caption text-ash font-medium">Status</label>
-            <Select value={status} onChange={(e) => setStatus(e.target.value as any)}>
+            <Select value={status} onChange={(e) => setStatus(parseCampaignStatus(e.target.value))}>
               <option value="PLANNED">Planned</option>
               <option value="ACTIVE">Active</option>
               <option value="COMPLETED">Completed</option>
@@ -81,10 +108,7 @@ export function CreateCampaignPage() {
 
         <div className="flex justify-end gap-3 pt-4">
           <Button variant="ghost" onClick={() => router.back()}>Cancel</Button>
-          <Button onClick={() => createCampaign(
-              { tenantId: tenantId!, name, type: type || null, status, startDate: startDate || null, endDate: endDate || null, budgetedCost: budgetedCost ? Number(budgetedCost) : null, expectedRevenue: expectedRevenue ? Number(expectedRevenue) : null },
-              { onSuccess: () => router.push("/campaigns") }
-            )} disabled={!name || isCreating}>
+          <Button onClick={handleCreate} disabled={!tenantId || !name.trim() || isCreating}>
             {isCreating ? "Creating..." : "Create Campaign"}
           </Button>
         </div>

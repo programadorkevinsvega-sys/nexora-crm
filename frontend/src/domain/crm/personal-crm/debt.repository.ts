@@ -5,5 +5,5 @@ import type { Debt, DebtCreateInput } from "./debt.entity"
 export interface DebtRepository {
   listByContactId(contactId: string, pagination?: Pagination): Promise<PaginatedResult<Debt>>
   create(data: DebtCreateInput): Promise<Debt>
-  settle(id: string): Promise<Debt>
+  settle(id: string): Promise<void>
 }

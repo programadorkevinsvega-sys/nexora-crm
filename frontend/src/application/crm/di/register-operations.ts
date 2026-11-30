@@ -1,16 +1,15 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { container } from "./container"
 import { DI_TOKENS } from "./tokens"
 
 import { ApiTicketRepository } from "@src/infrastructure/crm/repositories/tickets/api-ticket.repository"
 import { ApiTicketReplyRepository } from "@src/infrastructure/crm/repositories/tickets/api-ticket-reply.repository"
-import { ApiCampaignRepository } from "@src/infrastructure/crm/repositories/campaigns/api-campaign.repository"
+import { ApiCampaignRepository, ApiCampaignMemberRepository } from "@src/infrastructure/crm/repositories/campaigns/api-campaign.repository"
 import { ApiContractRepository } from "@src/infrastructure/crm/repositories/contracts/api-contract.repository"
 import { ApiQuoteRepository } from "@src/infrastructure/crm/repositories/contracts/api-quote.repository"
 import { ApiSalesTeamRepository } from "@src/infrastructure/crm/repositories/sales-teams/api-sales-team.repository"
 import { ApiHelpdeskRepository, ApiMailboxRepository, ApiThreadRepository } from "@src/infrastructure/crm/repositories/helpdesk/api-helpdesk.repository"
 import { ApiAffiliateRepository, ApiAffiliateProgramRepository, ApiCommissionRepository, ApiPayoutRepository } from "@src/infrastructure/crm/repositories/affiliates/api-affiliate.repository"
-import { ApiPersonalCrmRepository } from "@src/infrastructure/crm/repositories/personal-crm/api-personal-crm.repository"
+import { ApiPersonalCrmRepository, ApiLifeEventRepository, ApiGiftRepository, ApiDebtRepository, ApiReminderRepository, ApiPetRepository } from "@src/infrastructure/crm/repositories/personal-crm/api-personal-crm.repository"
 import { ApiLoyaltyRepository } from "@src/infrastructure/crm/repositories/loyalty/api-loyalty.repository"
 import { ApiTagRepository } from "@src/infrastructure/crm/repositories/tags/api-tag.repository"
 import { ApiAutomationRepository } from "@src/infrastructure/crm/repositories/automation/api-automation.repository"
@@ -125,28 +124,34 @@ export function registerOperationsDependencies() {
   container.register(DI_TOKENS.PayoutRepository, ApiPayoutRepository)
   container.register(DI_TOKENS.PersonalCRMRepository, ApiPersonalCrmRepository)
   container.register(DI_TOKENS.LoyaltyProfileRepository, ApiLoyaltyRepository)
-  container.register(DI_TOKENS.CustomerSegmentRepository, ApiLoyaltyRepository)
+  container.register(DI_TOKENS.CustomerSegmentRepository, new ApiLoyaltyRepository())
   container.register(DI_TOKENS.TagRepository, ApiTagRepository)
   container.register(DI_TOKENS.AutomationRepository, ApiAutomationRepository)
   container.register(DI_TOKENS.ScoringRepository, ApiScoringRepository)
   container.register(DI_TOKENS.CpqRepository, ApiCpqRepository)
 
-  const ticketRepo = ApiTicketRepository as any
-  const replyRepo = ApiTicketReplyRepository as any
-  const campaignRepo = ApiCampaignRepository as any
-  const contractRepo = ApiContractRepository as any
-  const quoteRepo = ApiQuoteRepository as any
-  const teamRepo = ApiSalesTeamRepository as any
-  const helpdeskRepo = ApiHelpdeskRepository as any
-  const mailboxRepo = ApiMailboxRepository as any
-  const threadRepo = ApiThreadRepository as any
-  const affiliateRepo = ApiAffiliateRepository as any
-  const programRepo = ApiAffiliateProgramRepository as any
-  const commissionRepo = ApiCommissionRepository as any
-  const payoutRepo = ApiPayoutRepository as any
-  const personalRepo = ApiPersonalCrmRepository as any
-  const loyaltyRepo = ApiLoyaltyRepository as any
-  const tagRepo = ApiTagRepository as any
+  const ticketRepo = ApiTicketRepository
+  const replyRepo = ApiTicketReplyRepository
+  const campaignRepo = ApiCampaignRepository
+  const campaignMemberRepo = ApiCampaignMemberRepository
+  const contractRepo = ApiContractRepository
+  const quoteRepo = ApiQuoteRepository
+  const teamRepo = ApiSalesTeamRepository
+  const helpdeskRepo = ApiHelpdeskRepository
+  const mailboxRepo = ApiMailboxRepository
+  const threadRepo = ApiThreadRepository
+  const affiliateRepo = ApiAffiliateRepository
+  const programRepo = ApiAffiliateProgramRepository
+  const commissionRepo = ApiCommissionRepository
+  const payoutRepo = ApiPayoutRepository
+  const lifeEventRepo = ApiLifeEventRepository
+  const giftRepo = ApiGiftRepository
+  const debtRepo = ApiDebtRepository
+  const reminderRepo = ApiReminderRepository
+  const petRepo = ApiPetRepository
+  const loyaltyProfileRepo = ApiLoyaltyRepository
+  const segmentRepo = new ApiLoyaltyRepository()
+  const tagRepo = ApiTagRepository
 
   container.register(DI_TOKENS.ListTickets, new ListTicketsUseCase(ticketRepo))
   container.register(DI_TOKENS.GetTicket, new GetTicketUseCase(ticketRepo))
@@ -161,8 +166,8 @@ export function registerOperationsDependencies() {
   container.register(DI_TOKENS.CreateCampaign, new CreateCampaignUseCase(campaignRepo))
   container.register(DI_TOKENS.UpdateCampaign, new UpdateCampaignUseCase(campaignRepo))
   container.register(DI_TOKENS.DeleteCampaign, new DeleteCampaignUseCase(campaignRepo))
-  container.register(DI_TOKENS.AddCampaignMember, new AddCampaignMemberUseCase(campaignRepo))
-  container.register(DI_TOKENS.ListCampaignMembers, new ListCampaignMembersUseCase(campaignRepo))
+  container.register(DI_TOKENS.AddCampaignMember, new AddCampaignMemberUseCase(campaignMemberRepo))
+  container.register(DI_TOKENS.ListCampaignMembers, new ListCampaignMembersUseCase(campaignMemberRepo))
 
   container.register(DI_TOKENS.ListContracts, new ListContractsUseCase(contractRepo))
   container.register(DI_TOKENS.GetContract, new GetContractUseCase(contractRepo))
@@ -216,25 +221,25 @@ export function registerOperationsDependencies() {
   container.register(DI_TOKENS.ListPayouts, new ListPayoutsUseCase(payoutRepo))
   container.register(DI_TOKENS.CreatePayout, new CreatePayoutUseCase(payoutRepo))
 
-  container.register(DI_TOKENS.ListLifeEvents, new ListLifeEventsUseCase(personalRepo))
-  container.register(DI_TOKENS.CreateLifeEvent, new CreateLifeEventUseCase(personalRepo))
-  container.register(DI_TOKENS.ListGifts, new ListGiftsUseCase(personalRepo))
-  container.register(DI_TOKENS.CreateGift, new CreateGiftUseCase(personalRepo))
-  container.register(DI_TOKENS.ListDebts, new ListDebtsUseCase(personalRepo))
-  container.register(DI_TOKENS.CreateDebt, new CreateDebtUseCase(personalRepo))
-  container.register(DI_TOKENS.SettleDebt, new SettleDebtUseCase(personalRepo))
-  container.register(DI_TOKENS.ListReminders, new ListRemindersUseCase(personalRepo))
-  container.register(DI_TOKENS.CreateReminder, new CreateReminderUseCase(personalRepo))
-  container.register(DI_TOKENS.ToggleReminder, new ToggleReminderUseCase(personalRepo))
-  container.register(DI_TOKENS.ListPets, new ListPetsUseCase(personalRepo))
-  container.register(DI_TOKENS.CreatePet, new CreatePetUseCase(personalRepo))
+  container.register(DI_TOKENS.ListLifeEvents, new ListLifeEventsUseCase(lifeEventRepo))
+  container.register(DI_TOKENS.CreateLifeEvent, new CreateLifeEventUseCase(lifeEventRepo))
+  container.register(DI_TOKENS.ListGifts, new ListGiftsUseCase(giftRepo))
+  container.register(DI_TOKENS.CreateGift, new CreateGiftUseCase(giftRepo))
+  container.register(DI_TOKENS.ListDebts, new ListDebtsUseCase(debtRepo))
+  container.register(DI_TOKENS.CreateDebt, new CreateDebtUseCase(debtRepo))
+  container.register(DI_TOKENS.SettleDebt, new SettleDebtUseCase(debtRepo))
+  container.register(DI_TOKENS.ListReminders, new ListRemindersUseCase(reminderRepo))
+  container.register(DI_TOKENS.CreateReminder, new CreateReminderUseCase(reminderRepo))
+  container.register(DI_TOKENS.ToggleReminder, new ToggleReminderUseCase(reminderRepo))
+  container.register(DI_TOKENS.ListPets, new ListPetsUseCase(petRepo))
+  container.register(DI_TOKENS.CreatePet, new CreatePetUseCase(petRepo))
 
-  container.register(DI_TOKENS.GetLoyaltyProfile, new GetProfileUseCase(loyaltyRepo))
-  container.register(DI_TOKENS.EarnPoints, new EarnPointsUseCase(loyaltyRepo))
-  container.register(DI_TOKENS.RedeemPoints, new RedeemPointsUseCase(loyaltyRepo))
-  container.register(DI_TOKENS.ListSegments, new ListSegmentsUseCase(loyaltyRepo))
-  container.register(DI_TOKENS.CreateSegment, new CreateSegmentUseCase(loyaltyRepo))
-  container.register(DI_TOKENS.AssignToSegment, new AssignToSegmentUseCase(loyaltyRepo))
+  container.register(DI_TOKENS.GetLoyaltyProfile, new GetProfileUseCase(loyaltyProfileRepo))
+  container.register(DI_TOKENS.EarnPoints, new EarnPointsUseCase(loyaltyProfileRepo))
+  container.register(DI_TOKENS.RedeemPoints, new RedeemPointsUseCase(loyaltyProfileRepo))
+  container.register(DI_TOKENS.ListSegments, new ListSegmentsUseCase(segmentRepo))
+  container.register(DI_TOKENS.CreateSegment, new CreateSegmentUseCase(segmentRepo))
+  container.register(DI_TOKENS.AssignToSegment, new AssignToSegmentUseCase(segmentRepo))
 
   container.register(DI_TOKENS.ListTags, new ListTagsUseCase(tagRepo))
   container.register(DI_TOKENS.GetTag, new GetTagUseCase(tagRepo))

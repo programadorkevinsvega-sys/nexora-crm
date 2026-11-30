@@ -5,6 +5,13 @@ import { SocialInboxRepository } from '../../../domain/repositories/social-inbox
 import { SocialComment } from '../../../domain/entities/social-comment.entity'
 import { SocialAutoResponderRule } from '../../../domain/entities/social-rule.entity'
 
+function parseStringArray(value: unknown, field: string): string[] {
+  if (!Array.isArray(value) || !value.every((item): item is string => typeof item === 'string')) {
+    throw new TypeError(`Persisted ${field} must be an array of strings`)
+  }
+  return value
+}
+
 @Injectable()
 export class DrizzleSocialInboxRepository implements SocialInboxRepository {
   private get db() {
@@ -154,7 +161,7 @@ export class DrizzleSocialInboxRepository implements SocialInboxRepository {
     }).onConflictDoNothing()
   }
 
-  private mapComment(row: any): SocialComment {
+  private mapComment(row: typeof socialComments.$inferSelect): SocialComment {
     return new SocialComment(
       row.id, row.tenantId, row.platform, row.postType, row.postId, row.postTitle ?? undefined,
       row.authorId, row.authorName, row.authorAvatarUrl ?? undefined, row.commentId,
@@ -164,10 +171,10 @@ export class DrizzleSocialInboxRepository implements SocialInboxRepository {
     )
   }
 
-  private mapRule(row: any): SocialAutoResponderRule {
+  private mapRule(row: typeof socialAutoResponderRules.$inferSelect): SocialAutoResponderRule {
     return new SocialAutoResponderRule(
-      row.id, row.tenantId, row.name, row.platform, row.triggerKeywords ?? [],
-      row.responseMode, row.staticReplies ?? [], row.aiPrompt ?? undefined,
+      row.id, row.tenantId, row.name, row.platform, parseStringArray(row.triggerKeywords, 'triggerKeywords'),
+      row.responseMode, parseStringArray(row.staticReplies, 'staticReplies'), row.aiPrompt ?? undefined,
       row.sendPrivateDm, row.autoCreateLead, row.pipelineId ?? undefined,
       row.stageId ?? undefined, row.isEnabled, row.createdAt, row.updatedAt
     )

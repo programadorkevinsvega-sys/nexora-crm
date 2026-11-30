@@ -22,8 +22,8 @@ export class AwsSesEmailProvider implements EmailProvider {
         },
       })
       return { success: true, provider: this.name, providerMessageId: result.MessageId }
-    } catch (error: any) {
-      return { success: false, provider: this.name, error: error.message ?? String(error) }
+    } catch (error: unknown) {
+      return { success: false, provider: this.name, error: error instanceof Error ? error.message : String(error) }
     }
   }
 }

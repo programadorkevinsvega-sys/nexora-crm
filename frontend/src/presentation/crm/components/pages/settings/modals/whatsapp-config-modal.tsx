@@ -5,6 +5,7 @@ import { Modal } from '@/src/presentation/crm/components/ui/Modal'
 import { Button } from '@/src/presentation/crm/components/ui/Button'
 import { Input } from '@/src/presentation/crm/components/ui/Input'
 import { ApiIntegrationsRepository } from '@/src/infrastructure/crm/repositories/integrations/api-integrations.repository'
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 import { MessageSquare, Send, Check, Copy, AlertCircle, CheckCircle2 } from 'lucide-react'
 
 interface Props {
@@ -48,8 +49,8 @@ export function WhatsAppConfigModal({ open, onClose, onSuccess }: Props) {
     try {
       const res = await ApiIntegrationsRepository.testIntegration('WHATSAPP_CLOUD', testPhone)
       setTestResult(res)
-    } catch (err: any) {
-      setTestResult({ success: false, message: err.message || 'Error probando WhatsApp' })
+    } catch (err: unknown) {
+      setTestResult({ success: false, message: getErrorMessage(err, 'Error probando WhatsApp') })
     } finally {
       setTesting(false)
     }

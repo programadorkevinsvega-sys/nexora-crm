@@ -1,10 +1,17 @@
 import { File } from '../domain/entities/file.entity'
+import { files as filesTable } from '@crm/database'
+
+function parseMetadata(value: unknown): Record<string, unknown> | null {
+  if (value === null || value === undefined) return null
+  if (typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Persisted file metadata must be an object')
+  return Object.fromEntries(Object.entries(value))
+}
 
 export class FileMapper {
-  static toDomain(r: any): File {
+  static toDomain(r: typeof filesTable.$inferSelect): File {
     return new File(r.id, r.tenantId, r.originalName, r.mimeType, r.sizeBytes,
       r.storageKey, r.bucket, r.uploadedByUserId, r.entityType, r.entityId,
-      r.metadataJson, r.checksumSha256, r.isPublic, r.createdAt, r.updatedAt, r.deletedAt)
+      parseMetadata(r.metadataJson), r.checksumSha256, r.isPublic ?? false, r.createdAt, r.updatedAt, r.deletedAt)
   }
   static toResponse(f: File) {
     return { id: f.id, tenantId: f.tenantId, originalName: f.originalName,

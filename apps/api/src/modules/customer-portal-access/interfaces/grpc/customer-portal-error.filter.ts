@@ -5,7 +5,7 @@ import { Observable, throwError } from 'rxjs'
 
 @Catch()
 export class CustomerPortalGrpcErrorFilter implements RpcExceptionFilter<unknown> {
-  catch(exception: unknown): Observable<any> {
+  catch(exception: unknown): Observable<never> {
     let code = GrpcStatus.INTERNAL
     let message = 'Internal server error'
 

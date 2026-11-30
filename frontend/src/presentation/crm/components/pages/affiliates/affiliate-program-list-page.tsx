@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useState } from "react"
 import { Plus } from "lucide-react"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { DataTable, type ColumnDef } from "@/src/presentation/crm/components/common/DataTable"
@@ -14,7 +14,7 @@ import { ErrorState } from "@/src/presentation/components/error-state"
 import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { usePaginatedList } from "@/src/presentation/hooks/use-paginated-list"
 import { useProgramsList, useDeleteProgram } from "@src/application/crm/di/hooks"
-import type { AffiliateProgram } from "@/src/infrastructure/crm/repositories/affiliates/api-affiliate.repository"
+import type { AffiliateProgram } from "@/src/domain/crm/affiliates/affiliate-program.entity"
 
 export function ProgramListPage() {
   const router = useRouter()
@@ -22,22 +22,21 @@ export function ProgramListPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [cursor, setCursor] = useState<string | undefined>(undefined)
 
-  const queryResult = useProgramsList({ tenantId: tenantId!, cursor })
+  const queryResult = useProgramsList({ tenantId: tenantId ?? undefined, cursor })
   const { items, nextCursor, isLoading, isLoadingMore, isError, error, loadMore } = usePaginatedList<AffiliateProgram>(queryResult, cursor, setCursor)
-
   const deleteMutation = useDeleteProgram()
 
   const columns: ColumnDef<AffiliateProgram>[] = [
     { key: "name", header: "Name", render: (row) => <span className="font-medium text-paper">{row.name}</span> },
     { key: "commissionType", header: "Commission Type" },
-    { key: "commissionRate", header: "Rate", render: (row) => `${row.commissionRate}%` },
-    { key: "cookieDays", header: "Cookie Days", render: (row) => `${row.cookieDays}d` },
+    { key: "commissionValue", header: "Commission", render: (row) => row.commissionType === "PERCENTAGE" ? `${row.commissionValue}%` : `$${row.commissionValue.toLocaleString()}` },
+    { key: "cookieDurationDays", header: "Cookie Days", render: (row) => `${row.cookieDurationDays ?? "—"}d` },
     { key: "isActive", header: "Status", render: (row) => <StatusBadge status={row.isActive ? "active" : "disabled"} /> },
     {
       key: "actions",
       header: "",
       render: (row) => (
-        <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); setDeleteId(row.id) }}>
+        <Button variant="ghost" size="sm" onClick={(event) => { event.stopPropagation(); setDeleteId(row.id) }}>
           Delete
         </Button>
       ),
@@ -52,25 +51,13 @@ export function ProgramListPage() {
       <PageHeader
         title="Affiliate Programs"
         description="Manage your affiliate programs"
-        actions={
-          <Button onClick={() => router.push("/affiliates/programs/new")}>
-            <Plus className="h-4 w-4 mr-1.5" />
-            Add Program
-          </Button>
-        }
+        actions={<Button onClick={() => router.push("/affiliates/programs/new")}><Plus className="h-4 w-4 mr-1.5" />Add Program</Button>}
       />
 
       {isLoading ? (
         <Skeleton className="h-64" />
       ) : items.length > 0 ? (
-        <DataTable
-          columns={columns}
-          data={items}
-          nextCursor={nextCursor}
-          onLoadMore={loadMore}
-          loadingMore={isLoadingMore}
-          onRowClick={(row) => router.push(`/affiliates/programs/${row.id}`)}
-        />
+        <DataTable columns={columns} data={items} nextCursor={nextCursor} onLoadMore={loadMore} loadingMore={isLoadingMore} onRowClick={(row) => router.push(`/affiliates/programs/${row.id}`)} />
       ) : (
         <EmptyState title="No affiliate programs found" description="Create your first program to get started" />
       )}

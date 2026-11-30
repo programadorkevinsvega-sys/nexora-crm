@@ -30,14 +30,18 @@ import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { Avatar } from "@/src/presentation/crm/components/ui/Avatar"
 import { ApiCustomer360Repository } from "@/src/infrastructure/crm/repositories/customer-360/api-customer-360.repository"
 import { ApiInboxRepository } from "@/src/infrastructure/crm/repositories/inbox/api-inbox.repository"
+import { ApiNoteRepository } from "@/src/infrastructure/crm/repositories/notes/api-note.repository"
+import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { ContactEnrichmentCard } from "@src/presentation/crm/components/pages/contacts/contact-enrichment-card"
 import { CustomerHealthScoreCard } from "@src/presentation/crm/components/pages/contacts/customer-health-score-card"
 import type { Customer360Profile, CustomerTimelineItem, TimelineItemType } from "@crm/contracts"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 export function Customer360Page() {
-  const params = useParams()
+  const params = useParams<{ id: string }>()
   const router = useRouter()
-  const contactId = params.id as string
+  const { tenantId, userId } = useAuth()
+  const contactId = params.id
 
   const [profile, setProfile] = useState<Customer360Profile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -49,6 +53,7 @@ export function Customer360Page() {
   const [messageText, setMessageText] = useState("")
   const [subjectText, setSubjectText] = useState("")
   const [sending, setSending] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const fetchProfile = async () => {
     try {
@@ -67,31 +72,48 @@ export function Customer360Page() {
   }, [contactId])
 
   const handleSendQuickAction = async () => {
-    if (!messageText.trim()) return
+    if (!messageText.trim() || !profile) return
+    if (actionModal === "WHATSAPP" && !profile.phone) {
+      setActionError("Este contacto no tiene un número de teléfono registrado.")
+      return
+    }
+    if (actionModal === "EMAIL" && !profile.email) {
+      setActionError("Este contacto no tiene un correo electrónico registrado.")
+      return
+    }
     try {
       setSending(true)
-      if (actionModal === "WHATSAPP") {
+      setActionError(null)
+      if (actionModal === "WHATSAPP" && profile.phone) {
         await ApiInboxRepository.sendMessage({
           contactId,
           channel: "WHATSAPP",
-          recipientIdentifier: profile?.phone || "+573000000000",
+          recipientIdentifier: profile.phone,
           bodyText: messageText.trim(),
         })
-      } else if (actionModal === "EMAIL") {
+      } else if (actionModal === "EMAIL" && profile.email) {
         await ApiInboxRepository.sendMessage({
           contactId,
           channel: "EMAIL",
-          recipientIdentifier: profile?.email || "cliente@example.com",
+          recipientIdentifier: profile.email,
           subject: subjectText.trim() || "Contacto Nexora CRM",
           bodyText: messageText.trim(),
+        })
+      } else if (actionModal === "NOTE") {
+        if (!tenantId || !userId) throw new Error("No se pudo validar la sesión para crear la nota.")
+        await ApiNoteRepository.create({
+          tenantId,
+          contactId,
+          content: messageText.trim(),
+          authorUserId: userId,
         })
       }
       setActionModal(null)
       setMessageText("")
       setSubjectText("")
       await fetchProfile()
-    } catch (err: any) {
-      alert(`Error al enviar mensaje: ${err?.message}`)
+    } catch (error: unknown) {
+      alert(`Error al enviar mensaje: ${getErrorMessage(error, "Error desconocido")}`)
     } finally {
       setSending(false)
     }
@@ -359,10 +381,13 @@ export function Customer360Page() {
           title={
             actionModal === "WHATSAPP"
               ? `Enviar WhatsApp a ${profile.firstName}`
-              : `Enviar Correo Electrónico a ${profile.firstName}`
+              : actionModal === "EMAIL"
+                ? `Enviar Correo Electrónico a ${profile.firstName}`
+                : `Crear Nota para ${profile.firstName}`
           }
           size="md"
         >
+          {actionError && <p role="alert" className="text-xs text-destructive">{actionError}</p>}
           <div className="space-y-3">
             {actionModal === "EMAIL" && (
               <div>
@@ -392,7 +417,7 @@ export function Customer360Page() {
               </Button>
               <Button onClick={handleSendQuickAction} disabled={sending}>
                 <Send className="h-3.5 w-3.5 mr-1" />
-                {sending ? "Enviando..." : "Enviar Mensaje"}
+                {sending ? "Guardando..." : actionModal === "NOTE" ? "Guardar Nota" : "Enviar Mensaje"}
               </Button>
             </div>
           </div>

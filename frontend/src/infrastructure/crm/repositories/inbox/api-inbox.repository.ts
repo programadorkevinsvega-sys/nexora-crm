@@ -7,8 +7,8 @@ export const ApiInboxRepository = {
     if (params?.channel) query.set("channel", params.channel)
     if (params?.status) query.set("status", params.status)
     const qs = query.toString() ? `?${query.toString()}` : ""
-    const res = await api.get<any>(`/api/inbox/conversations${qs}`)
-    return Array.isArray(res) ? res : []
+    const response = await api.get<InboxConversation[]>(`/api/inbox/conversations${qs}`)
+    return Array.isArray(response) ? response : []
   },
 
   async getConversation(id: string): Promise<InboxConversation> {

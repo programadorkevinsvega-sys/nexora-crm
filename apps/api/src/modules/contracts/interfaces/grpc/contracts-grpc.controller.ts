@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common'
+import { BadRequestException, Controller } from '@nestjs/common'
 import { GrpcMethod } from '@nestjs/microservices'
 import { CreateQuoteHandler, SendQuoteHandler, AcceptQuoteHandler, RejectQuoteHandler } from '../../application/commands/quote.handlers'
 import { CreateContractHandler, UpdateContractHandler, RenewContractHandler, UpdateContractStatusHandler } from '../../application/commands/contract.handlers'
@@ -10,7 +10,25 @@ import { GetQuoteQuery, ListQuotesQuery } from '../../application/queries/quote.
 import { GetContractQuery, ListContractsQuery } from '../../application/queries/contract.queries'
 import { QuoteMapper } from '../../infrastructure/quote.mapper'
 import { ContractMapper } from '../../infrastructure/contract.mapper'
-import { ContractStatus } from '../../domain/entities/contract.entity'
+import type { ContractStatus } from '../../domain/entities/contract.entity'
+
+function parseContractStatus(value: string | undefined): ContractStatus | undefined {
+  switch (value) {
+    case undefined: return undefined
+    case 'DRAFT':
+    case 'ACTIVE':
+    case 'EXPIRED':
+    case 'CANCELLED':
+    case 'RENEWED': return value
+    default: throw new BadRequestException('Invalid contract status')
+  }
+}
+
+function requireContractStatus(value: string): ContractStatus {
+  const status = parseContractStatus(value)
+  if (status === undefined) throw new BadRequestException('Contract status is required')
+  return status
+}
 
 @Controller()
 export class ContractsGrpcController {
@@ -183,7 +201,7 @@ export class ContractsGrpcController {
         data.tenantId, data.id,
         data.name, data.startDate, data.endDate,
         data.autoRenew, data.mrrValue,
-        data.status as ContractStatus, data.ownerUserId,
+        parseContractStatus(data.status), data.ownerUserId,
       ),
     )
     return {}
@@ -200,7 +218,7 @@ export class ContractsGrpcController {
   @GrpcMethod('ContractService', 'UpdateContractStatus')
   async updateContractStatus(data: { tenantId: string; id: string; status: string }) {
     await this.updateContractStatusHandler.execute(
-      new UpdateContractStatusCommand(data.tenantId, data.id, data.status),
+      new UpdateContractStatusCommand(data.tenantId, data.id, requireContractStatus(data.status)),
     )
     return {}
   }

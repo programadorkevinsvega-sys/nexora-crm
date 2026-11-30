@@ -1,9 +1,13 @@
 import { LeadScore } from '../domain/entities/lead-score.entity'
 import { LeadScoringRule } from '../domain/entities/lead-scoring-rule.entity'
 import { LeadTemperature, ScoringRuleCategory, ScoringCondition, ScoreAdjustmentLog } from '@crm/contracts'
+import { leadScoringRules as rulesTable, leadScores as scoresTable } from '@crm/database'
+
+type LeadScoringRuleRow = typeof rulesTable.$inferSelect
+type LeadScoreRow = typeof scoresTable.$inferSelect
 
 export class LeadScoringMapper {
-  static ruleToDomain(row: any): LeadScoringRule {
+  static ruleToDomain(row: LeadScoringRuleRow): LeadScoringRule {
     return new LeadScoringRule(
       row.id,
       row.tenantId,
@@ -20,7 +24,7 @@ export class LeadScoringMapper {
     )
   }
 
-  static scoreToDomain(row: any): LeadScore {
+  static scoreToDomain(row: LeadScoreRow): LeadScore {
     return new LeadScore(
       row.id,
       row.tenantId,

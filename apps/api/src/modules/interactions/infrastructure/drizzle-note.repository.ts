@@ -13,7 +13,7 @@ export class DrizzleNoteRepository extends NoteRepository {
 
   async findById(tenantId: string, id: string): Promise<Note | null> {
     const row = await this.db.query.notes.findFirst({
-      where: and(eq(notesTable.tenantId, tenantId)!, eq(notesTable.id, id)) as any,
+      where: and(eq(notesTable.tenantId, tenantId), eq(notesTable.id, id)),
     })
     return row ? NoteMapper.toDomain(row) : null
   }
@@ -27,7 +27,7 @@ export class DrizzleNoteRepository extends NoteRepository {
     if (filter.dealId) conditions.push(eq(notesTable.dealId, filter.dealId))
 
     const rows = await this.db.query.notes.findMany({
-      where: and(...conditions.filter(Boolean)!) as any,
+      where: and(...conditions),
       limit: filter.limit + 1,
       orderBy: [asc(notesTable.createdAt), asc(notesTable.id)],
     })

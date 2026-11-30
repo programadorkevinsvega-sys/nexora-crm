@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Injectable } from '@nestjs/common'
 import { TenantsRepository, PaginatedTenants } from '../domain/repositories/tenants.repository'
 import { Tenant } from '../domain/entities/tenant.entity'

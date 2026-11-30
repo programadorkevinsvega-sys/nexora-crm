@@ -9,6 +9,7 @@ export interface AffiliateProps {
   parentAffiliateId: string | null
   mlmLevel: number | null
   status: string
+  totalEarnings: number | null
 }
 
 export class Affiliate extends Entity<AffiliateProps> {
@@ -44,6 +45,10 @@ export class Affiliate extends Entity<AffiliateProps> {
     return this.props.status
   }
 
+  get totalEarnings(): number | null {
+    return this.props.totalEarnings
+  }
+
   static create(
     props: AffiliateCreateInput,
     id: string,
@@ -59,6 +64,7 @@ export class Affiliate extends Entity<AffiliateProps> {
       parentAffiliateId: props.parentAffiliateId ?? null,
       mlmLevel: props.mlmLevel ?? null,
       status: props.status ?? "ACTIVE",
+      totalEarnings: props.totalEarnings ?? null,
     })
   }
 }
@@ -72,4 +78,5 @@ export interface AffiliateCreateInput {
   parentAffiliateId?: string | null
   mlmLevel?: number | null
   status?: string
+  totalEarnings?: number | null
 }

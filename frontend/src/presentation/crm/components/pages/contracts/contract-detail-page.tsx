@@ -13,14 +13,12 @@ import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { ConfirmDialog } from "@/src/presentation/crm/components/common/ConfirmDialog"
 import { RenewContractAction } from "@/src/presentation/crm/components/modules/contracts/renew-contract-action"
 import { ErrorState } from "@/src/presentation/components/error-state"
-import { useAuth } from "@/src/presentation/hooks/use-auth"
 import { useContract, useDeleteContract } from "@src/application/crm/di/hooks"
 import { PaymentLinkModal } from "@src/presentation/crm/components/pages/payments/payment-link-modal"
 
 export function ContractDetailPage() {
   const params = useParams()
   const router = useRouter()
-  const { tenantId } = useAuth()
   const [showDelete, setShowDelete] = useState(false)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [activeTab, setActiveTab] = useState("details")
@@ -122,7 +120,7 @@ export function ContractDetailPage() {
         <PaymentLinkModal
           resourceType="CONTRACT"
           resourceId={contract.id}
-          amount={Number(contract.value) || 100}
+          amount={contract.mrrValue ?? 0}
           description={`Cobro de Contrato: ${contract.name}`}
           onClose={() => setShowPaymentModal(false)}
         />

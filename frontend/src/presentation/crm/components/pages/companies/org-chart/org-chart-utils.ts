@@ -65,9 +65,9 @@ export function buildOrgChartTree(contacts: Contact[]): OrgNode[] {
   // 1. Initialize all nodes
   contacts.forEach((contact) => {
     const meta = contact.metadata || {}
-    const seniorityLevel = inferSeniority(contact.jobTitle, meta.seniorityLevel)
-    const department = inferDepartment(contact.jobTitle, meta.department)
-    const reportsToId = meta.reportsToId || null
+    const seniorityLevel = inferSeniority(contact.jobTitle, typeof meta.seniorityLevel === "string" ? meta.seniorityLevel : null)
+    const department = inferDepartment(contact.jobTitle, typeof meta.department === "string" ? meta.department : null)
+    const reportsToId = typeof meta.reportsToId === "string" ? meta.reportsToId : null
 
     nodeMap.set(contact.id, {
       contact,

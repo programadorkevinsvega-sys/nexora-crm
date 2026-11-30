@@ -1,11 +1,12 @@
 'use client'
 
 import React from 'react'
+import type { Deal } from '@/src/domain/crm/deals/deal.entity'
 import Link from 'next/link'
 import { TrendingUp, ArrowRight, BarChart3, Layers, Plus } from 'lucide-react'
 
 interface Props {
-  deals: any[]
+  deals: Deal[]
   loading?: boolean
 }
 
@@ -17,7 +18,7 @@ export function DashboardPipelineWidget({ deals, loading }: Props) {
 
   const stagesMap = new Map<string, { count: number; value: number }>()
   deals.forEach((d) => {
-    const stageName = d.stageName || d.stage || d.status || 'Etapa Activa'
+    const stageName = d.stageId || d.status || 'Etapa Activa'
     const curr = stagesMap.get(stageName) || { count: 0, value: 0 }
     curr.count += 1
     curr.value += Number(d.value) || 0

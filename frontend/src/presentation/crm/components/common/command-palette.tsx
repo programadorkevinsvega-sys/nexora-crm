@@ -57,9 +57,13 @@ export function CommandPalette() {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setOpen((prev) => !prev) }
       if (e.key === "Escape") setOpen(false)
     }
-    ;(window as any).__openCommandPalette = () => setOpen(true)
+    const openPalette = () => setOpen(true)
+    window.addEventListener("nexora:open-command-palette", openPalette)
     window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
+    return () => {
+      window.removeEventListener("nexora:open-command-palette", openPalette)
+      window.removeEventListener("keydown", handleKeyDown)
+    }
   }, [])
 
   useEffect(() => { setSelectedIndex(0) }, [query])

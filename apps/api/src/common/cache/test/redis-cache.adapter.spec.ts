@@ -1,5 +1,5 @@
 import { RedisCacheAdapter } from '../redis-cache.adapter'
-import { ICachePort } from '@crm/shared'
+import type { ICachePort } from '@crm/shared'
 
 describe('RedisCacheAdapter', () => {
   let adapter: RedisCacheAdapter
@@ -9,7 +9,8 @@ describe('RedisCacheAdapter', () => {
   })
 
   it('should implement ICachePort abstraction', () => {
-    expect(adapter).toBeInstanceOf(ICachePort)
+    const cachePort: ICachePort = adapter
+    expect(cachePort).toBe(adapter)
   })
 
   it('should return null on get when redis is not ready (graceful fallback)', async () => {
@@ -25,8 +26,8 @@ describe('RedisCacheAdapter', () => {
     expect(result).toEqual({ id: '123', name: 'Demo' })
   })
 
-  it('should acquireLock safely returning true when redis is not ready', async () => {
+  it('should fail closed when Redis is not ready to acquire a lock', async () => {
     const lockAcquired = await adapter.acquireLock('my-resource', 1000)
-    expect(lockAcquired).toBe(true)
+    expect(lockAcquired).toBe(false)
   })
 })

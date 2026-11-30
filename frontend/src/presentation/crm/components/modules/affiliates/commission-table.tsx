@@ -8,37 +8,24 @@ import { EmptyState } from "@/src/presentation/crm/components/common/EmptyState"
 import { ApiAffiliateRepository, type Commission } from "@/src/infrastructure/crm/repositories/affiliates/api-affiliate.repository"
 
 export interface CommissionTableProps {
-  affiliateId?: string
-  programId?: string
+  affiliateId: string
 }
 
-export function CommissionTable({ affiliateId, programId }: CommissionTableProps) {
-  const { data, isLoading } = useQuery({
-    queryKey: ["affiliate-commissions", { affiliateId, programId }],
-    queryFn: () =>
-      ApiAffiliateRepository.listCommissions({
-        ...(affiliateId ? { affiliateId } : {}),
-        ...(programId ? {} : {}),
-      }),
-    enabled: !!(affiliateId || programId),
+export function CommissionTable({ affiliateId }: CommissionTableProps) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["affiliate-commissions", affiliateId],
+    queryFn: () => ApiAffiliateRepository.listCommissions(affiliateId),
+    enabled: affiliateId.length > 0,
   })
 
   const columns: ColumnDef<Commission>[] = [
-    {
-      key: "amount",
-      header: "Amount",
-      render: (row) => `$${row.amount.toLocaleString()}`,
-    },
-    { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
-    { key: "paidAt", header: "Paid At", render: (row) => row.paidAt ? new Date(row.paidAt).toLocaleDateString() : "—" },
+    { key: "commissionAmount", header: "Amount", render: (row) => `$${row.commissionAmount.toLocaleString()}` },
+    { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status ?? "PENDING"} /> },
+    { key: "approvedAt", header: "Approved At", render: (row) => row.approvedAt ? new Date(row.approvedAt).toLocaleDateString() : "—" },
     { key: "createdAt", header: "Created", render: (row) => new Date(row.createdAt).toLocaleDateString() },
   ]
 
   if (isLoading) return <Skeleton className="h-48" />
-
-  return data && data.data.length > 0 ? (
-    <DataTable columns={columns} data={data.data} />
-  ) : (
-    <EmptyState title="No commissions" />
-  )
+  if (isError) return <EmptyState title="Unable to load commissions" />
+  return data && data.data.length > 0 ? <DataTable columns={columns} data={data.data} /> : <EmptyState title="No commissions" />
 }

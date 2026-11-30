@@ -13,7 +13,7 @@ export class DrizzleContractRepository extends ContractRepository {
 
   async findById(tenantId: string, id: string): Promise<Contract | null> {
     const row = await this.db.query.contracts.findFirst({
-      where: and(eq(contractsTable.tenantId, tenantId)!, eq(contractsTable.id, id)) as any,
+      where: and(eq(contractsTable.tenantId, tenantId), eq(contractsTable.id, id)),
     })
     return row ? ContractMapper.toDomain(row) : null
   }
@@ -26,7 +26,7 @@ export class DrizzleContractRepository extends ContractRepository {
     if (filter.companyId) conditions.push(eq(contractsTable.companyId, filter.companyId))
 
     const rows = await this.db.query.contracts.findMany({
-      where: and(...conditions.filter(Boolean)!) as any,
+      where: and(...conditions),
       limit: filter.limit + 1,
       orderBy: [asc(contractsTable.createdAt), asc(contractsTable.id)],
     })

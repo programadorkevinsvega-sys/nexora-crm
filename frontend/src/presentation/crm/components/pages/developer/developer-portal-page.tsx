@@ -117,7 +117,7 @@ export function DeveloperPortalPage() {
         <ApiKeysTab
           keys={keys}
           onRefresh={loadData}
-          onKeyCreated={(k: any) => {
+          onKeyCreated={(k: ApiKey) => {
             const item: ApiKey = k?.apiKey || k
             setKeys((prev) => [item, ...prev])
           }}

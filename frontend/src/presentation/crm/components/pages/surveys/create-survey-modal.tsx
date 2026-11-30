@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { ApiSurveysRepository } from '@src/infrastructure/crm/repositories/surveys/api-surveys.repository'
+import { getErrorMessage } from '@/src/presentation/utils/error-message'
 import type { SurveyType, SurveyTriggerEvent } from '@crm/contracts'
 import { X, Sparkles, HeartHandshake } from 'lucide-react'
 
@@ -34,8 +35,8 @@ export function CreateSurveyModal({ isOpen, onClose, onSuccess }: Props) {
       })
       onSuccess()
       onClose()
-    } catch (err: any) {
-      alert(err.message || 'Error al crear encuesta')
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al crear encuesta'))
     } finally {
       setLoading(false)
     }

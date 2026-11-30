@@ -57,6 +57,7 @@ export class AffiliateCommissionMapper {
   static commissionToResponse(commission: AffiliateCommission) {
     return {
       id: commission.id,
+      tenantId: commission.tenantId,
       affiliateId: commission.affiliateId,
       sourceOrderId: commission.sourceOrderId,
       commissionAmount: commission.commissionAmount,
@@ -98,6 +99,7 @@ export class AffiliateCommissionMapper {
   static payoutToResponse(payout: AffiliatePayout) {
     return {
       id: payout.id,
+      tenantId: payout.tenantId,
       affiliateId: payout.affiliateId,
       amount: payout.amount,
       paymentMethod: payout.paymentMethod,

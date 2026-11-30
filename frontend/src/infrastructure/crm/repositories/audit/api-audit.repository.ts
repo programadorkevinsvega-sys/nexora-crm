@@ -24,6 +24,11 @@ export interface AuditStats {
   byModule: Record<string, number>
 }
 
+interface AuditLogsResponse {
+  data: AuditLogItem[]
+  nextCursor: string | null
+}
+
 export class ApiAuditRepository {
   static async listLogs(filters?: {
     entityType?: string
@@ -31,7 +36,7 @@ export class ApiAuditRepository {
     moduleName?: string
     limit?: number
     cursor?: string
-  }): Promise<{ data: AuditLogItem[]; nextCursor: string | null }> {
+  }): Promise<AuditLogsResponse> {
     const query = qs({
       entityType: filters?.entityType,
       action: filters?.action,
@@ -39,12 +44,12 @@ export class ApiAuditRepository {
       limit: filters?.limit,
       cursor: filters?.cursor,
     })
-    const res = await api.get<any>(`/api/audit/logs${query}`)
-    return res && Array.isArray(res.data) ? res : { data: Array.isArray(res) ? res : [], nextCursor: null }
+    const response = await api.get<AuditLogsResponse | AuditLogItem[]>(`/api/audit/logs${query}`)
+    if (Array.isArray(response)) return { data: response, nextCursor: null }
+    return response
   }
 
   static async getStats(): Promise<AuditStats> {
-    const res = await api.get<any>('/api/audit/stats')
-    return res || { totalLogs: 0, byAction: {}, byModule: {} }
+    return api.get<AuditStats>('/api/audit/stats')
   }
 }

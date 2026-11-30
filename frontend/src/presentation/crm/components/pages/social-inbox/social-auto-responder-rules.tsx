@@ -14,6 +14,19 @@ interface SocialAutoResponderRulesProps {
   onDeleteRule: (id: string) => Promise<void>
 }
 
+function parseSocialPlatform(value: string): "ALL" | "FACEBOOK" | "INSTAGRAM" | "TIKTOK" {
+  switch (value) {
+    case "FACEBOOK":
+    case "INSTAGRAM":
+    case "TIKTOK": return value
+    default: return "ALL"
+  }
+}
+
+function parseResponseMode(value: string): "STATIC_TEMPLATE" | "AI_BOT" {
+  return value === "STATIC_TEMPLATE" ? "STATIC_TEMPLATE" : "AI_BOT"
+}
+
 export function SocialAutoResponderRules({
   rules,
   onSaveRule,
@@ -138,7 +151,7 @@ export function SocialAutoResponderRules({
               <label className="block font-medium text-foreground mb-1">Plataforma</label>
               <select
                 value={platform}
-                onChange={(e) => setPlatform(e.target.value as any)}
+                onChange={(e) => setPlatform(parseSocialPlatform(e.target.value))}
                 className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs"
               >
                 <option value="ALL">Todas las Redes (Facebook, IG, TikTok)</option>
@@ -152,7 +165,7 @@ export function SocialAutoResponderRules({
               <label className="block font-medium text-foreground mb-1">Modo de Respuesta</label>
               <select
                 value={responseMode}
-                onChange={(e) => setResponseMode(e.target.value as any)}
+                onChange={(e) => setResponseMode(parseResponseMode(e.target.value))}
                 className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold"
               >
                 <option value="AI_BOT">🧠 Inteligencia Artificial (Copilot LLM)</option>
