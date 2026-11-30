@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Put, Body, Param, Query } from '@nestjs/common'
+import { BadRequestException, Controller, Get, Post, Put, Body, Param, Query } from '@nestjs/common'
+import type { TicketPriority, TicketStatus } from '../../domain/entities/support-ticket.entity'
 import { CreateTicketHandler, UpdateTicketStatusHandler, AssignTicketHandler, AddReplyHandler } from '../../application/commands/support-ticket.handlers'
 import { GetTicketHandler, ListTicketsHandler, GetTicketRepliesHandler } from '../../application/queries/support-ticket.handlers'
 import { CreateTicketCommand, UpdateTicketStatusCommand, AssignTicketCommand, AddReplyCommand } from '../../application/commands/support-ticket.commands'
@@ -6,6 +7,28 @@ import { GetTicketQuery, ListTicketsQuery, GetTicketRepliesQuery } from '../../a
 import { CreateTicketDto, UpdateTicketStatusDto, AssignTicketDto, AddReplyDto } from './dto/support-ticket.dto'
 import { TenantId } from '../../../../common/decorators/tenant-id.decorator'
 import { SupportTicketMapper } from '../../infrastructure/support-ticket.mapper'
+
+function parseTicketStatus(value: string | undefined): TicketStatus | undefined {
+  switch (value) {
+    case undefined: return undefined
+    case 'OPEN':
+    case 'PENDING':
+    case 'RESOLVED':
+    case 'CLOSED': return value
+    default: throw new BadRequestException('Invalid ticket status')
+  }
+}
+
+function parseTicketPriority(value: string | undefined): TicketPriority | undefined {
+  switch (value) {
+    case undefined: return undefined
+    case 'LOW':
+    case 'MEDIUM':
+    case 'HIGH':
+    case 'CRITICAL': return value
+    default: throw new BadRequestException('Invalid ticket priority')
+  }
+}
 
 @Controller('support-tickets')
 export class SupportTicketsController {
@@ -40,8 +63,8 @@ export class SupportTicketsController {
   ) {
     const result = await this.listHandler.execute(
       new ListTicketsQuery(tenantId, {
-        status: status as any,
-        priority: priority as any,
+        status: parseTicketStatus(status),
+        priority: parseTicketPriority(priority),
         assignedUserId,
         contactId,
         search,
