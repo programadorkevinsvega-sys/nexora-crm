@@ -1,9 +1,21 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common'
 import { TenantsRepository } from '../../domain/repositories/tenants.repository'
 import { Tenant } from '../../domain/entities/tenant.entity'
+import type { TenantStatus } from '../../domain/entities/tenant.entity'
 import { CreateTenantCommand, UpdateTenantCommand, DeleteTenantCommand } from './tenants.commands'
 import { TenantCreatedEvent, TenantUpdatedEvent, TenantDeletedEvent } from '../../domain/events/tenants.events'
 import { OutboxService } from '../../../../common/outbox/outbox.service'
+
+function parseTenantStatus(value: string | undefined): TenantStatus | undefined {
+  switch (value) {
+    case undefined: return undefined
+    case 'ACTIVE':
+    case 'INACTIVE':
+    case 'SUSPENDED':
+    case 'TRIAL': return value
+    default: throw new BadRequestException('Invalid tenant status')
+  }
+}
 
 @Injectable()
 export class CreateTenantHandler {
@@ -54,7 +66,7 @@ export class UpdateTenantHandler {
       city: command.city,
       postalCode: command.postalCode,
       industryType: command.industryType,
-      status: command.status as any,
+      status: parseTenantStatus(command.status),
       timezone: command.timezone,
       currencyCode: command.currencyCode,
     })
