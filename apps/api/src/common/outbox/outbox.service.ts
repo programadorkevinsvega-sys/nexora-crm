@@ -3,9 +3,19 @@ import { DomainEvent } from '@crm/shared'
 import { getDb, outboxEvents } from '@crm/database'
 
 @Injectable()
+export interface OutboxDatabase {
+  insert(table: typeof outboxEvents): {
+    values(values: typeof outboxEvents.$inferInsert): PromiseLike<unknown>
+  }
+}
+
 export class OutboxService {
+  protected getDatabase(): OutboxDatabase {
+    return getDb()
+  }
+
   async publish(event: DomainEvent): Promise<void> {
-    const db = getDb()
+    const db = this.getDatabase()
     const eventId = crypto.randomUUID()
     const occurredAt = new Date().toISOString()
 
