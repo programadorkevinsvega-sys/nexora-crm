@@ -23,8 +23,9 @@ export function CreateContractPage() {
   const [endDate, setEndDate] = useState("")
   const [mrrValue, setMrrValue] = useState("")
   const [autoRenew, setAutoRenew] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
 
-  const { data: companiesData, isError, error } = useCompaniesList({ tenantId: tenantId! })
+  const { data: companiesData, isError, error } = useCompaniesList({ tenantId: tenantId ?? undefined })
 
   const { mutate: createContract, isPending } = useCreateContract()
 
@@ -50,15 +51,15 @@ export function CreateContractPage() {
           <label className="text-caption text-ash font-medium">Company *</label>
           <Select value={companyId} onChange={(e) => setCompanyId(e.target.value)}>
             <option value="">Select company</option>
-            {companiesData?.data.map((c: any) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+            {companiesData?.data.map((company) => (
+              <option key={company.id} value={company.id}>{company.name}</option>
             ))}
           </Select>
         </div>
 
         <div className="space-y-2">
           <label className="text-caption text-ash font-medium">Status</label>
-          <Select value={status} onChange={(e) => setStatus(e.target.value as any)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value as ContractCreateInput["status"])}>
             <option value="DRAFT">Draft</option>
             <option value="ACTIVE">Active</option>
           </Select>
@@ -91,18 +92,24 @@ export function CreateContractPage() {
           <label htmlFor="autoRenew" className="text-body text-paper">Auto Renew</label>
         </div>
 
+        {formError && <p role="alert" className="text-sm text-red-500">{formError}</p>}
         <div className="flex justify-end gap-3 pt-4">
           <Button variant="ghost" onClick={() => router.back()}>Cancel</Button>
           <Button
             onClick={() => {
+              if (!tenantId || !userId) {
+                setFormError("La sesión no contiene un tenant y un usuario válidos para crear el contrato.")
+                return
+              }
+              setFormError(null)
               createContract(
                 {
-                  tenantId: tenantId!,
+                  tenantId,
                   companyId,
                   name,
                   status,
                   startDate: startDate.includes("T") ? startDate : new Date(startDate).toISOString(),
-                  ownerUserId: userId || null,
+                  ownerUserId: userId,
                   endDate: endDate ? (endDate.includes("T") ? endDate : new Date(endDate).toISOString()) : null,
                   mrrValue: mrrValue ? Number(mrrValue) : 0,
                   autoRenew,
@@ -110,7 +117,7 @@ export function CreateContractPage() {
                 { onSuccess: () => router.push("/contracts") },
               )
             }}
-            disabled={!name || !companyId || !startDate || isPending}
+            disabled={!name || !companyId || !startDate || !tenantId || !userId || isPending}
           >
             {isPending ? "Creating..." : "Create Contract"}
           </Button>
