@@ -10,8 +10,9 @@ import { Tag } from 'lucide-react'
 
 export function TagsSettingsTab() {
   const { tenantId } = useAuth()
-  const { data, isLoading, isError, error } = useTagsList({ tenantId: tenantId || '00000000-0000-0000-0000-000000000001' })
+  const { data, isLoading, isError, error } = useTagsList({ tenantId: tenantId ?? undefined })
 
+  if (!tenantId) return <Skeleton className="h-64 rounded-xl" />
   if (isError) return <ErrorState message={error?.message} />
 
   return (
