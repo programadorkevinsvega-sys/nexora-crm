@@ -5,6 +5,7 @@ import { DataTable, type ColumnDef } from "@/src/presentation/crm/components/com
 import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { EmptyState } from "@/src/presentation/crm/components/common/EmptyState"
 import { ApiSalesTeamRepository } from "@/src/infrastructure/crm/repositories/sales-teams/api-sales-team.repository"
+import type { SalesQuota } from "@/src/domain/crm/sales-teams/sales-quota.entity"
 
 export interface TeamQuotaTableProps {
   teamId: string
@@ -17,7 +18,7 @@ export function TeamQuotaTable({ teamId }: TeamQuotaTableProps) {
     enabled: !!teamId,
   })
 
-  const columns: ColumnDef<any>[] = [
+  const columns: ColumnDef<SalesQuota>[] = [
     { key: "userId", header: "User ID" },
     {
       key: "periodMonth",
