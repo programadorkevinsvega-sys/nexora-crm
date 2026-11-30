@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { CreditCard, X, Check, Eye, EyeOff, ShieldCheck } from "lucide-react"
 import { Button } from "@/src/presentation/crm/components/ui/Button"
 import { ApiIntegrationsRepository } from "@/src/infrastructure/crm/repositories/integrations/api-integrations.repository"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 interface StripeConfigModalProps {
   open: boolean
@@ -39,8 +40,8 @@ export function StripeConfigModal({ open, onClose, onSuccess }: StripeConfigModa
       })
       onSuccess()
       onClose()
-    } catch (err: any) {
-      setError(err?.message || "Error al guardar configuración")
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Error al guardar configuración"))
     } finally {
       setSaving(false)
     }
