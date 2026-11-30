@@ -11,6 +11,7 @@ import { PageHeader } from "@/src/presentation/crm/components/common/PageHeader"
 import { ApiAutomationRepository } from "@/src/infrastructure/crm/repositories/automation/api-automation.repository"
 import { WorkflowCanvas } from "./workflow-canvas"
 import type { WorkflowDefinition, WorkflowStep } from "@/src/domain/crm/automation/workflow.entity"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
 
 export function AutomationDetailPage({ id }: { id: string }) {
   const router = useRouter()
@@ -28,8 +29,8 @@ export function AutomationDetailPage({ id }: { id: string }) {
         setWorkflow(wf)
         setSteps(Array.isArray(wf.stepsGraph) ? wf.stepsGraph : [])
       }
-    } catch (err: any) {
-      setError(err?.message || "Failed to load workflow details")
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Failed to load workflow details"))
     } finally {
       setLoading(false)
     }
@@ -48,8 +49,8 @@ export function AutomationDetailPage({ id }: { id: string }) {
         await ApiAutomationRepository.activateWorkflow(workflow.id)
       }
       await fetchData()
-    } catch (err: any) {
-      alert(`Action failed: ${err.message}`)
+    } catch (err: unknown) {
+      alert(`Action failed: ${getErrorMessage(err, "Unknown error")}`)
     }
   }
 
