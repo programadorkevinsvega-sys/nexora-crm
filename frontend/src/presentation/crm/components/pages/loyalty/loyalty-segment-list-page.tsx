@@ -15,6 +15,7 @@ import { Badge } from "@/src/presentation/crm/components/ui/Badge"
 import { ErrorState } from "@/src/presentation/components/error-state"
 import { FormInput } from "@/src/presentation/crm/components/ui/FormField"
 import { useSegmentsList, useCreateSegment } from "@src/application/crm/di/hooks"
+import { useAuth } from "@/src/presentation/hooks/use-auth"
 
 const segmentSchema = z.object({
   name: z.string().min(1, "Name is required").max(100),
@@ -25,6 +26,7 @@ type SegmentFormData = z.infer<typeof segmentSchema>
 
 export function SegmentListPage() {
   const [showCreate, setShowCreate] = useState(false)
+  const { tenantId } = useAuth()
   const { register, handleSubmit, reset, formState: { errors } } = useForm<SegmentFormData>({
     resolver: zodResolver(segmentSchema),
   })
@@ -70,10 +72,13 @@ export function SegmentListPage() {
       )}
 
       <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Create Segment">
-        <form onSubmit={handleSubmit((data) => createSegment(
-          { tenantId: tenantId!, name: data.name, description: data.description || null },
-          { onSuccess: () => { setShowCreate(false); reset() } }
-        ))} className="space-y-4">
+        <form onSubmit={handleSubmit((data) => {
+          if (!tenantId) return
+          createSegment(
+            { tenantId, name: data.name, description: data.description || null },
+            { onSuccess: () => { setShowCreate(false); reset() } },
+          )
+        })} className="space-y-4">
           <FormInput
             label="Name"
             registration={register("name")}
@@ -89,7 +94,7 @@ export function SegmentListPage() {
           />
           <div className="flex justify-end gap-3">
             <Button variant="ghost" type="button" onClick={() => setShowCreate(false)}>Cancel</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending || !tenantId}>
               {isPending ? "Creating..." : "Create"}
             </Button>
           </div>
