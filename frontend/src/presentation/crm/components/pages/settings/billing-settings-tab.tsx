@@ -14,7 +14,7 @@ export function BillingSettingsTab() {
 
   useEffect(() => {
     ApiContactRepository.list({}, { limit: 1 })
-      .then((res: any) => {
+      .then((res) => {
         setContactCount(res?.total ?? res?.items?.length ?? res?.data?.length ?? 0)
       })
       .catch(() => setContactCount(0))
