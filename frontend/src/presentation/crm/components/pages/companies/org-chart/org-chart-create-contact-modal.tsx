@@ -37,7 +37,7 @@ export function OrgChartCreateContactModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!firstName.trim()) return
+    if (!firstName.trim() || !tenantId) return
 
     createContact(
       {
