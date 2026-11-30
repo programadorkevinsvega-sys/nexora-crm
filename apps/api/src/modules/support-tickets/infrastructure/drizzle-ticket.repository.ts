@@ -13,7 +13,7 @@ export class DrizzleTicketRepository extends TicketRepository {
 
   async findById(tenantId: string, id: string): Promise<SupportTicket | null> {
     const row = await this.db.query.supportTickets.findFirst({
-      where: and(eq(supportTicketsTable.tenantId, tenantId)!, eq(supportTicketsTable.id, id)) as any,
+      where: and(eq(supportTicketsTable.tenantId, tenantId), eq(supportTicketsTable.id, id)),
     })
     return row ? SupportTicketMapper.toDomain(row) : null
   }
@@ -43,7 +43,7 @@ export class DrizzleTicketRepository extends TicketRepository {
     }
 
     const rows = await this.db.query.supportTickets.findMany({
-      where: and(...conditions.filter(Boolean)!) as any,
+      where: and(...conditions),
       limit: filter.limit + 1,
       orderBy: [asc(supportTicketsTable.createdAt), asc(supportTicketsTable.id)],
     })
