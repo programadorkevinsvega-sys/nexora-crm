@@ -33,3 +33,12 @@ export const ApiCampaignRepository = {
     return api.post<CampaignMember>(`/api/campaigns/${data.campaignId}/members`, { contactId: data.contactId })
   },
 }
+
+export const ApiCampaignMemberRepository = {
+  async listByCampaignId(campaignId: string, pagination?: Pagination): Promise<PaginatedResult<CampaignMember>> {
+    return ApiCampaignRepository.listMembers(campaignId, pagination)
+  },
+  async create(data: CampaignMemberCreateInput): Promise<CampaignMember> {
+    return ApiCampaignRepository.addMember(data)
+  },
+}
