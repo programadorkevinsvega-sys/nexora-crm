@@ -73,7 +73,7 @@ export function EmailBlockRenderer({ block, isSelected, onClick, onDragStart, on
         )
       case "button":
         return (
-          <div style={{ textAlign: (block.style?.textAlign as any) || "center" }}>
+          <div style={{ textAlign: parseTextAlign(block.style?.textAlign) }}>
             <button
               type="button"
               style={{
