@@ -27,6 +27,7 @@ export function CreateQuotePage() {
   const [taxTotal, setTaxTotal] = useState("0")
   const [grandTotal, setGrandTotal] = useState("0")
   const [termsAndConditions, setTermsAndConditions] = useState("")
+  const [configError, setConfigError] = useState<string | null>(null)
 
   const [taxes, setTaxes] = useState<TenantTax[]>([])
   const [currencies, setCurrencies] = useState<TenantCurrency[]>([])
@@ -35,10 +36,10 @@ export function CreateQuotePage() {
     ApiTenantConfigRepository.listTaxes().then((res) => {
       setTaxes(res || [])
       if (res && res.length > 0) setSelectedTaxId(res[0].id)
-    }).catch(() => {})
+    }).catch((cause: unknown) => setConfigError(cause instanceof Error ? cause.message : "No se pudieron cargar los impuestos."))
     ApiTenantConfigRepository.listCurrencies().then((res) => {
       setCurrencies(res || [])
-    }).catch(() => {})
+    }).catch((cause: unknown) => setConfigError(cause instanceof Error ? cause.message : "No se pudieron cargar las monedas."))
   }, [])
 
   const { mutate: createQuote, isPending: isCreating } = useCreateQuote()
@@ -60,9 +61,13 @@ export function CreateQuotePage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (!tenantId) {
+      setConfigError("No se pudo identificar el tenant de la sesión.")
+      return
+    }
     createQuote(
       {
-        tenantId: tenantId!,
+        tenantId,
         quoteNumber,
         dealId: dealId || null,
         validUntil,
@@ -146,9 +151,10 @@ export function CreateQuotePage() {
             />
           </div>
 
+          {configError && <p role="alert" className="text-sm text-red-500">{configError}</p>}
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
             <Button variant="ghost" type="button" onClick={() => router.back()}>Cancelar</Button>
-            <Button type="submit" disabled={!quoteNumber || isCreating} className="bg-cyan-600 hover:bg-cyan-500 text-white">
+            <Button type="submit" disabled={!tenantId || !quoteNumber || isCreating} className="bg-cyan-600 hover:bg-cyan-500 text-white">
               {isCreating ? "Guardando..." : "Crear Cotización"}
             </Button>
           </div>
