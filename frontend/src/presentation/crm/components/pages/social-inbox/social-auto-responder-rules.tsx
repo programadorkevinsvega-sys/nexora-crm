@@ -151,7 +151,7 @@ export function SocialAutoResponderRules({
               <label className="block font-medium text-foreground mb-1">Plataforma</label>
               <select
                 value={platform}
-                onChange={(e) => setPlatform(parseSocialPlatform(e.target.value))
+                onChange={(e) => setPlatform(parseSocialPlatform(e.target.value))}
                 className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs"
               >
                 <option value="ALL">Todas las Redes (Facebook, IG, TikTok)</option>
@@ -165,7 +165,7 @@ export function SocialAutoResponderRules({
               <label className="block font-medium text-foreground mb-1">Modo de Respuesta</label>
               <select
                 value={responseMode}
-                onChange={(e) => setResponseMode(parseResponseMode(e.target.value))
+                onChange={(e) => setResponseMode(parseResponseMode(e.target.value))}
                 className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold"
               >
                 <option value="AI_BOT">🧠 Inteligencia Artificial (Copilot LLM)</option>
