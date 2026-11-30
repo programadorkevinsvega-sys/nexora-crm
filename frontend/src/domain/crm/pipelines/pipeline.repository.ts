@@ -13,7 +13,7 @@ export interface PipelineFilters {
 export interface IPipelineRepository extends Repository<Pipeline, PipelineCreateInput, PipelineUpdateInput, PipelineFilters> {
   getBoard(pipelineId: string): Promise<PipelineBoard>
   createStage(pipelineId: string, data: Omit<StageCreateInput, "pipelineId">): Promise<Stage>
-  reorderStages(pipelineId: string, stageIds: string[]): Promise<Stage[]>
+  reorderStages(pipelineId: string, stageIds: string[]): Promise<void>
 }
 
 export type PipelineRepository = IPipelineRepository
