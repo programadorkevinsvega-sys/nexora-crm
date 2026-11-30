@@ -11,6 +11,17 @@ import { Skeleton } from "@/src/presentation/crm/components/ui/Skeleton"
 import { Avatar } from "@/src/presentation/crm/components/ui/Avatar"
 import { ApiInboxRepository } from "@/src/infrastructure/crm/repositories/inbox/api-inbox.repository"
 import type { InboxConversation, InboxChannel } from "@crm/contracts"
+import { getErrorMessage } from "@/src/presentation/utils/error-message"
+
+function parseInboxChannel(value: string): InboxChannel {
+  switch (value) {
+    case "WHATSAPP":
+    case "EMAIL":
+    case "SMS":
+    case "WEBCHAT": return value
+    default: return "WHATSAPP"
+  }
+}
 
 export function InboxPage() {
   const router = useRouter()
@@ -64,10 +75,18 @@ export function InboxPage() {
     if (!composeBody.trim() || !selectedConvo) return
     try {
       setSending(true)
-      const recipient =
-        composeChannel === "WHATSAPP" || composeChannel === "SMS"
-          ? selectedConvo.contactPhone || selectedConvo.id
-          : selectedConvo.contactEmail || selectedConvo.id
+      const recipient = composeChannel === "WEBCHAT"
+        ? selectedConvo.id
+        : composeChannel === "WHATSAPP" || composeChannel === "SMS"
+          ? selectedConvo.contactPhone
+          : selectedConvo.contactEmail
+
+      if (!recipient) {
+        alert(composeChannel === "EMAIL"
+          ? "El contacto no tiene un correo electrónico registrado."
+          : "El contacto no tiene un número de teléfono registrado.")
+        return
+      }
 
       await ApiInboxRepository.sendMessage({
         conversationId: selectedConvo.id,
@@ -81,8 +100,8 @@ export function InboxPage() {
       setComposeBody("")
       setComposeSubject("")
       await fetchConversations(true)
-    } catch (err: any) {
-      alert(`Error al enviar mensaje: ${err?.message}`)
+    } catch (err: unknown) {
+      alert(`Error al enviar mensaje: ${getErrorMessage(err, "Error desconocido")}`)
     } finally {
       setSending(false)
     }
@@ -295,12 +314,13 @@ export function InboxPage() {
                     <span className="text-muted-foreground text-[11px]">Enviar por:</span>
                     <select
                       value={composeChannel}
-                      onChange={(e: any) => setComposeChannel(e.target.value)}
+                      onChange={(e) => setComposeChannel(parseInboxChannel(e.target.value))}
                       className="border rounded px-2 py-0.5 text-xs bg-background font-medium"
                     >
                       <option value="WHATSAPP">WhatsApp</option>
                       <option value="EMAIL">Correo Electrónico</option>
                       <option value="SMS">SMS</option>
+                      <option value="WEBCHAT">WebChat</option>
                     </select>
                   </div>
                 </div>
